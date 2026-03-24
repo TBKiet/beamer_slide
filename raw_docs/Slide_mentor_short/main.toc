@@ -1,0 +1,4 @@
+\beamer@sectionintoc {1}{Project này làm gì?}{3}{0}{1}
+\beamer@sectionintoc {2}{Phase 1: Offline Data Collection}{4}{0}{2}
+\beamer@sectionintoc {3}{Phase 2 \& 3: Adapter \& Tasks}{5}{0}{3}
+\beamer@sectionintoc {4}{Phase 4--6: Training, Eval, Production}{7}{0}{4}

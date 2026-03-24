@@ -1,0 +1,25 @@
+\frametitle{\insertsubsection }
+\small
+\begin{verbatim}
+[AI Lớn (GPT-4, Claude)]
+        ↓
+   Khám phá website
+   Ghi lại thao tác
+        ↓
+[Tạo dữ liệu huấn luyện]
+   Tổng hợp task
+   Kiểm tra hợp lệ
+        ↓
+[Huấn luyện mô hình nhỏ (SLM)]
+        ↓
+[Mô hình nhỏ tự vận hành website]
+\end{verbatim}
+
+\vspace{0.1cm}
+\normalsize
+\textbf{Từ viết tắt:}
+\begin{itemize}
+  \item \textbf{SLM}: Small Language Model (mô hình ngôn ngữ nhỏ)
+  \item \textbf{LLM}: Large Language Model (mô hình ngôn ngữ lớn)
+  \item \textbf{Pipeline}: quy trình xử lý tuần tự
+\end{itemize}

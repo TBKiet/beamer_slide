@@ -1,0 +1,132 @@
+% !TEX root = ../main.tex
+% Short mentor presentation slides
+
+\section{Project này làm gì?}
+
+\begin{frame}{Project overview}
+  \textbf{Mục tiêu chính}
+  \begin{itemize}
+    \item Xây dựng \textbf{pipeline web agent 2 tầng}:
+    \begin{itemize}
+      \item \textbf{LLM explorer}: dùng LLM mạnh để tự khám phá website, hiểu UI, sinh trajectories.
+      \item \textbf{SLM agent}: dùng dữ liệu đó để huấn luyện một mô hình nhỏ, rẻ, chạy nhanh cho production.
+    \end{itemize}
+    \item Tự động hoá các tác vụ web: điền form, mua hàng, áp mã giảm giá, \ldots
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Workflow tổng thể}
+  \begin{itemize}
+    \item LLM Explorer $\rightarrow$ Adapter $\rightarrow$ Trajectories $\rightarrow$ Training $\rightarrow$ SLM Agent (Production)
+  \end{itemize}
+\end{frame}
+
+\section{Phase 1: Offline Data Collection}
+
+\begin{frame}{Phase 1 -- Offline Data Collection (LLM Explorer)}
+  \textbf{Mục tiêu}
+  \begin{itemize}
+    \item Dùng LLM-based explorer (AgentTrek, WebTactiX, \ldots) để duyệt website theo kiểu \textbf{BFS theo màn hình}.
+    \item Ở mỗi screen: LLM đọc DOM + text để sinh \textbf{danh sách action candidates}, agent thực thi và ghi lại transition.
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Input}
+  \begin{itemize}
+    \item URL website cần explore.
+    \item Mô tả task tổng quát (ví dụ: ``book a flight from NYC to LA'').
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Output}
+  \begin{itemize}
+    \item Log thô từng bước: observation (URL, DOM/text, elements), action, next\_observation, success, reward, \ldots
+    \item Lưu thành các file JSON: \texttt{data/raw/<explorer>/<task>.json}.
+  \end{itemize}
+\end{frame}
+
+\section{Phase 2 \& 3: Adapter \& Tasks}
+
+\begin{frame}{Phase 2 -- Adapter (Data Conversion)}
+  \textbf{Mục tiêu}
+  \begin{itemize}
+    \item Chuẩn hoá dữ liệu từ nhiều explorer khác nhau về \textbf{một unified trajectory format}.
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Input}
+  \begin{itemize}
+    \item Log thô từ Phase 1: \texttt{data/raw/webtactix/<task>.json}, \ldots
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Xử lý}
+  \begin{itemize}
+    \item Mỗi explorer có một adapter riêng: parse\_state, parse\_action.
+    \item Chuẩn hoá về \textbf{State} (url, html/visible\_text, interactive\_elements).
+    \item Chuẩn hoá về \textbf{Action} (type, target, value).
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Output}
+  \begin{itemize}
+    \item Unified trajectories: \texttt{data/trajectories/<explorer>/<task>\_traj\_0.json}.
+    \item Mỗi trajectory có: steps[], task, success, total\_reward.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Phase 3 -- Cleaning \& Task Synthesis/Validation}
+  \textbf{Cleaning trajectories}
+  \begin{itemize}
+    \item \textbf{Input}: \texttt{data/trajectories/...}
+    \item Loại bỏ trajectories lỗi, thiếu field, quá ngắn.
+    \item Check định dạng state/action, số bước tối thiểu, success flag.
+    \item \textbf{Output}: \texttt{data/cleaned/<task>\_traj\_0.json}.
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Task synthesis \& validation}
+  \begin{itemize}
+    \item \textbf{Input}: graph screens + transitions sau explore.
+    \item LLM đọc cấu trúc UI + đường đi thực tế để đề xuất \textbf{danh sách user tasks} có ý nghĩa.
+    \item \textbf{Output}: \texttt{data/tasks/.../validated\_tasks.json} với các task như:
+    \begin{itemize}
+      \item View Item Details, Manage Wish List, Filter Products by Rating, Apply Coupon Code, \ldots
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\section{Phase 4--6: Training, Eval, Production}
+
+\begin{frame}{Phase 4 \& 5 -- Training \& Evaluation}
+  \textbf{Phase 4 -- Training (SLM)}
+  \begin{itemize}
+    \item \textbf{Input}: \texttt{data/cleaned/...} + \texttt{config/training.yaml}.
+    \item Tokenize state + action, train SLM (gpt2, distilgpt2, phi-2, \ldots), log loss, lưu checkpoints.
+    \item \textbf{Output}: \texttt{checkpoints/model\_epoch\_*.pt} + training logs.
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Phase 5 -- Evaluation}
+  \begin{itemize}
+    \item \textbf{Input}: checkpoint model + \texttt{config/eval.json}.
+    \item Chạy SLM agent trên các môi trường cụ thể (form booking, checkout, \ldots).
+    \item \textbf{Output}: \texttt{results/eval\_results.json} với success rate, avg reward, avg steps.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Phase 6 -- Production \& TL;DR}
+  \textbf{Phase 6 -- Production deployment}
+  \begin{itemize}
+    \item \textbf{Input}: model đã train, StateEncoder, Playwright browser controller.
+    \item \textbf{Output}: SLM agent chạy online trên browser thật, thực thi web tasks và log trajectories mới cho phân tích / active learning.
+  \end{itemize}
+
+  \vspace{0.3cm}
+  \textbf{TL;DR}
+  \begin{itemize}
+    \item Project xây pipeline để dùng \textbf{LLM mạnh sinh dữ liệu}, rồi train \textbf{SLM nhỏ} làm web agent trong production.
+    \item Mỗi phase có input/output rõ ràng: thu log $\rightarrow$ chuẩn hoá $\rightarrow$ clean + tasks $\rightarrow$ train $\rightarrow$ eval $\rightarrow$ deploy.
+  \end{itemize}
+\end{frame}
+

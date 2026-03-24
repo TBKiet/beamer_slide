@@ -1,0 +1,250 @@
+% Các Cách Huấn Luyện Mô Hình AI Nhỏ Cho Web Agent
+
+\section{Bối cảnh \& mục tiêu}
+
+\subsection{Tại sao cần huấn luyện lại?}
+\begin{frame}{\insertsubsection}
+  \textbf{Vấn đề hiện tại:} Các mô hình AI lớn như GPT-4 rất thông minh, nhưng:
+  \begin{itemize}
+    \item \textbf{Chậm}: phải gọi lên máy chủ từ xa, mỗi hành động mất vài giây
+    \item \textbf{Đắt}: trả tiền theo lượt gọi API
+    \item \textbf{Phụ thuộc mạng}: không hoạt động offline
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Giải pháp của đề tài:} dùng AI lớn để \textbf{dạy} một mô hình nhỏ, sau đó chạy mô hình nhỏ trong thực tế.
+
+  \vspace{0.2cm}
+  \small
+  \textit{Ẩn dụ:} như giáo viên soạn tài liệu, học sinh tự làm bài mà không cần giáo viên kèm liên tục.
+\end{frame}
+
+\section{Pipeline của đề tài}
+
+\subsection{Tổng quan pipeline}
+\begin{frame}[fragile]{\insertsubsection}
+\small
+\begin{verbatim}
+[AI Lớn (GPT-4, Claude)]
+        ↓
+   Khám phá website
+   Ghi lại thao tác
+        ↓
+[Tạo dữ liệu huấn luyện]
+   Tổng hợp task
+   Kiểm tra hợp lệ
+        ↓
+[Huấn luyện mô hình nhỏ (SLM)]
+        ↓
+[Mô hình nhỏ tự vận hành website]
+\end{verbatim}
+
+\vspace{0.1cm}
+\normalsize
+\textbf{Từ viết tắt:}
+\begin{itemize}
+  \item \textbf{SLM}: Small Language Model (mô hình ngôn ngữ nhỏ)
+  \item \textbf{LLM}: Large Language Model (mô hình ngôn ngữ lớn)
+  \item \textbf{Pipeline}: quy trình xử lý tuần tự
+\end{itemize}
+\end{frame}
+
+\section{Phương pháp 1: Học bắt chước}
+
+\subsection{Behavioral Cloning (SFT)}
+\begin{frame}{\insertsubsection}
+  \textbf{Ý tưởng:} cho mô hình nhỏ xem nhiều ví dụ AI lớn thao tác trên web, rồi học theo.
+
+  \vspace{0.2cm}
+  \textbf{Cách hoạt động:}
+  \begin{enumerate}
+    \item AI lớn thực hiện task trên website $\rightarrow$ ghi lại từng bước
+    \item Chỉ giữ lại các lần \textbf{thành công}
+    \item Huấn luyện mô hình nhỏ bằng \textbf{SFT}
+  \end{enumerate}
+
+  \vspace{0.2cm}
+  \textbf{Từ viết tắt:} \textbf{SFT} (Supervised Fine-Tuning) = tinh chỉnh có giám sát.
+\end{frame}
+
+\begin{frame}{Behavioral Cloning: Đánh giá}
+\small
+\begin{tabular}{p{0.36\textwidth} p{0.60\textwidth}}
+\textbf{Độ khó triển khai} & Dễ \\
+\textbf{Chi phí phần cứng} & 1 GPU thông thường (8--16 GB VRAM) \\
+\textbf{Thời gian train} & Vài giờ \\
+\textbf{Dữ liệu cần} & 100--1{,}000 ví dụ thành công \\
+\end{tabular}
+
+\vspace{0.25cm}
+\normalsize
+\textbf{Ưu điểm:}
+\begin{itemize}
+  \item Đơn giản, dễ hiểu, dễ debug
+  \item Chi phí thấp, phù hợp luận văn
+\end{itemize}
+
+\textbf{Nhược điểm:}
+\begin{itemize}
+  \item Khó vượt trội hơn chất lượng dữ liệu/teacher
+  \item Teacher làm sai $\rightarrow$ học sai theo
+\end{itemize}
+\end{frame}
+
+\section{Phương pháp 2: Tinh chỉnh nhẹ}
+
+\subsection{LoRA (PEFT)}
+\begin{frame}{\insertsubsection}
+  \textbf{Ý tưởng:} không train lại toàn bộ mô hình; chỉ thêm \textbf{adapter} nhỏ và train phần đó.
+
+  \vspace{0.2cm}
+  \textbf{Cách hoạt động:}
+  \begin{enumerate}
+    \item Chọn mô hình gốc nhỏ (ví dụ: Qwen 1.5B)
+    \item Thêm các adapter (ma trận hạng thấp)
+    \item Chỉ huấn luyện adapter với dữ liệu của bạn
+    \item Kết quả: mô hình gốc + adapter chuyên biệt cho web
+  \end{enumerate}
+
+  \vspace{0.2cm}
+  \textbf{Từ viết tắt:}
+  \begin{itemize}
+    \item \textbf{LoRA}: Low-Rank Adaptation
+    \item \textbf{PEFT}: Parameter-Efficient Fine-Tuning
+    \item \textbf{VRAM}: bộ nhớ GPU
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{LoRA: Đánh giá}
+\small
+\begin{tabular}{p{0.36\textwidth} p{0.60\textwidth}}
+\textbf{Độ khó triển khai} & Dễ -- trung bình \\
+\textbf{Chi phí phần cứng} & 1 GPU thường (8 GB VRAM trở lên) \\
+\textbf{Thời gian train} & 1--4 giờ \\
+\textbf{Dữ liệu cần} & 50--500 ví dụ \\
+\end{tabular}
+
+\vspace{0.25cm}
+\normalsize
+\textbf{Ưu điểm:}
+\begin{itemize}
+  \item Tận dụng kiến thức ngôn ngữ có sẵn của mô hình gốc
+  \item Tốn ít tài nguyên hơn nhiều so với train từ đầu
+  \item Dễ thay adapter khi muốn chuyên biệt hóa theo website
+\end{itemize}
+
+\textbf{Nhược điểm:}
+\begin{itemize}
+  \item Cần chọn mô hình gốc phù hợp
+  \item Phức tạp hơn SFT thuần một chút
+\end{itemize}
+\end{frame}
+
+\section{Phương pháp 3: Học đối lập}
+
+\subsection{DPO (Preference Learning)}
+\begin{frame}{\insertsubsection}
+  \textbf{Ý tưởng:} cho mô hình thấy cả ví dụ \textbf{đúng} và \textbf{sai} để học phân biệt hành động tốt/xấu.
+
+  \vspace{0.2cm}
+  \textbf{Cách hoạt động:}
+  \begin{enumerate}
+    \item Tạo cặp dữ liệu: (trajectory thành công, trajectory thất bại)
+    \item Huấn luyện mô hình để \textbf{ưa thích} trajectory thành công hơn
+    \item Mô hình học được tiêu chí chất lượng thay vì học thuộc lòng
+  \end{enumerate}
+
+  \vspace{0.2cm}
+  \textbf{Từ viết tắt:}
+  \begin{itemize}
+    \item \textbf{DPO}: Direct Preference Optimization
+    \item \textbf{Trajectory}: chuỗi thao tác từ đầu đến cuối một task
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \small
+  \textbf{Liên hệ với pipeline:} Phase validation đã phân loại thành công/thất bại $\rightarrow$ phù hợp để tạo cặp DPO.
+\end{frame}
+
+\section{Phương pháp 4--5: RL \& SFT+RL}
+
+\subsection{Reinforcement Learning (RL)}
+\begin{frame}{\insertsubsection}
+  \textbf{Ý tưởng:} mô hình tự thử trên website thật, nhận thưởng khi thành công và bị phạt khi thất bại.
+
+  \vspace{0.2cm}
+  \textbf{Cách hoạt động:}
+  \begin{enumerate}
+    \item Mô hình thử thực hiện task
+    \item Thành công $\rightarrow$ thưởng (+1), thất bại $\rightarrow$ (0)
+    \item Lặp lại nhiều lần $\rightarrow$ tối ưu chiến lược
+  \end{enumerate}
+
+  \vspace{0.2cm}
+  \textbf{Từ viết tắt:}
+  \begin{itemize}
+    \item \textbf{RL}: Reinforcement Learning
+    \item \textbf{GRPO}: Group Relative Policy Optimization
+    \item \textbf{Sparse reward}: chỉ biết đúng/sai ở cuối, khó quy lỗi cho từng bước
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{RL \& SFT+RL: Đánh giá thực tế}
+\small
+\begin{tabular}{p{0.28\textwidth} p{0.30\textwidth} p{0.34\textwidth}}
+\textbf{Hướng} & \textbf{Độ khó} & \textbf{Ghi chú} \\
+RL thuần & Khó & Tốn tài nguyên, khó debug \\
+SFT + RL (SOTA) & Rất khó & Thường cần nhiều GPU cao cấp và thời gian dài \\
+\end{tabular}
+
+\vspace{0.25cm}
+\normalsize
+\textbf{Thông điệp chính:} phù hợp để nêu như \textbf{future work} hơn là triển khai trong luận văn cá nhân.
+\end{frame}
+
+\section{Tổng kết \& đề xuất}
+
+\subsection{So sánh tổng hợp}
+\begin{frame}{\insertsubsection}
+\small
+\begin{tabular}{p{0.42\textwidth} p{0.14\textwidth} p{0.14\textwidth} p{0.22\textwidth}}
+\textbf{Phương pháp} & \textbf{Khó} & \textbf{Chi phí} & \textbf{Thesis?} \\
+Học bắt chước (SFT) & Dễ & Thấp & Đang dùng \\
+Tinh chỉnh nhẹ (LoRA) & Dễ--TB & Thấp & Nên nâng cấp \\
+Học đối lập (DPO) & TB & TB & Lợi thế riêng \\
+Học thưởng (RL) & Khó & Cao & Future work \\
+SFT + RL & Rất khó & Rất cao & Ngoài scope \\
+\end{tabular}
+\end{frame}
+
+\subsection{Hướng đề xuất cho thesis}
+\begin{frame}{\insertsubsection}
+  \textbf{Lộ trình thực tế (3 bước):}
+  \begin{enumerate}
+    \item \textbf{Hoàn thiện SFT (baseline)}: chạy lại trên 3--5 website và báo cáo số liệu
+    \item \textbf{Nâng cấp lên LoRA}: thay baseline bằng SLM có sẵn (ví dụ Qwen2.5 0.5B / Phi-3 mini), fine-tune LoRA, so sánh
+    \item \textbf{Thêm DPO}: tận dụng phase validation để tạo cặp tốt/xấu, train thêm để cải thiện chất lượng
+  \end{enumerate}
+
+  \vspace{0.15cm}
+  \textbf{Kết quả cần đo:}
+  \begin{itemize}
+    \item Task completion rate: SFT vs LoRA vs LoRA+DPO
+    \item Tốc độ inference (ms/action): SLM vs LLM teacher
+    \item Chi phí vận hành: \$/1000 actions
+  \end{itemize}
+\end{frame}
+
+\subsection{Tóm tắt}
+\begin{frame}{\insertsubsection}
+  \textbf{Điểm mạnh của hướng tiếp cận:}
+  \begin{enumerate}
+    \item \textbf{Thực tế}: chạy được trên laptop / GPU phổ thông
+    \item \textbf{Độc đáo}: tận dụng pipeline tự động để sinh dữ liệu train
+    \item \textbf{Ứng dụng}: tự động hóa thao tác web với chi phí thấp
+  \end{enumerate}
+
+  \vspace{0.25cm}
+  \small
+  \textit{Gợi ý trình bày:} nêu SFT+RL như hướng phát triển tương lai vì yêu cầu tài nguyên cao.
+\end{frame}

@@ -1,0 +1,70 @@
+% Import preamble (documentclass, theme)
+\input{config/preamble}
+
+% Import metadata (title, author, date, logo)
+\input{config/metadata}
+
+\begin{document}
+
+% Title page frame
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Remove logo from the next slides
+\logo{}
+
+% Outline frame
+\begin{frame}{Outline}
+    \small
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={1-4},hideallsubsections]
+        \end{column}
+        \hfill
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={5-7},hideallsubsections]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Tự động hiển thị outline trước mỗi section
+\AtBeginSection[]
+{
+    \begin{frame}[shrink=15]{Outline}
+        \footnotesize
+        \begin{columns}[t]
+            \begin{column}{0.48\textwidth}
+                \tableofcontents[sections={1-4},currentsection,hideothersubsections]
+            \end{column}
+            \hfill
+            \begin{column}{0.48\textwidth}
+                \tableofcontents[sections={5-7},currentsection,hideothersubsections]
+            \end{column}
+        \end{columns}
+    \end{frame}
+}
+
+% Tự động hiển thị outline trước mỗi subsection
+\AtBeginSubsection[]
+{
+    \begin{frame}[shrink=15]{Outline}
+        \scriptsize
+        \begin{columns}[t]
+            \begin{column}{0.48\textwidth}
+                \tableofcontents[sections={1-4},currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+            \end{column}
+            \hfill
+            \begin{column}{0.48\textwidth}
+                \tableofcontents[sections={5-7},currentsection,currentsubsection,subsectionstyle=show/shaded/hide]
+            \end{column}
+        \end{columns}
+    \end{frame}
+}
+
+%-------------------------------------------------------------------------------------
+
+% Import sections
+\input{sections/01_train_slm}
+
+\end{document}

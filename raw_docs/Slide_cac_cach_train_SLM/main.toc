@@ -1,0 +1,16 @@
+\beamer@sectionintoc {1}{Bối cảnh \& mục tiêu}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Tại sao cần huấn luyện lại?}{4}{0}{1}
+\beamer@sectionintoc {2}{Pipeline của đề tài}{6}{0}{2}
+\beamer@subsectionintoc {2}{1}{Tổng quan pipeline}{7}{0}{2}
+\beamer@sectionintoc {3}{Phương pháp 1: Học bắt chước}{9}{0}{3}
+\beamer@subsectionintoc {3}{1}{Behavioral Cloning (SFT)}{10}{0}{3}
+\beamer@sectionintoc {4}{Phương pháp 2: Tinh chỉnh nhẹ}{13}{0}{4}
+\beamer@subsectionintoc {4}{1}{LoRA (PEFT)}{14}{0}{4}
+\beamer@sectionintoc {5}{Phương pháp 3: Học đối lập}{17}{0}{5}
+\beamer@subsectionintoc {5}{1}{DPO (Preference Learning)}{18}{0}{5}
+\beamer@sectionintoc {6}{Phương pháp 4--5: RL \& SFT+RL}{20}{0}{6}
+\beamer@subsectionintoc {6}{1}{Reinforcement Learning (RL)}{21}{0}{6}
+\beamer@sectionintoc {7}{Tổng kết \& đề xuất}{24}{0}{7}
+\beamer@subsectionintoc {7}{1}{So sánh tổng hợp}{25}{0}{7}
+\beamer@subsectionintoc {7}{2}{Hướng đề xuất cho thesis}{27}{0}{7}
+\beamer@subsectionintoc {7}{3}{Tóm tắt}{29}{0}{7}

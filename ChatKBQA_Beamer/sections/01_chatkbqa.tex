@@ -1,0 +1,480 @@
+% ============================================================
+% Section 1: KBQA Task Overview
+% ============================================================
+\section{KBQA Task Overview}
+
+\subsection{What is KBQA?}
+\begin{frame}[shrink=20]{\insertsubsection}
+  \textbf{Knowledge Base Question Answering (KBQA)}: Answer natural language questions using a large-scale KB (Freebase, Wikidata, DBpedia).
+  \vspace{0.2cm}
+
+  A KB is a \textbf{Knowledge Graph (KG)} built from triples:
+  \begin{center}
+    \texttt{(head entity, relation, tail entity)}
+  \end{center}
+  \begin{exampleblock}{Examples}
+    \begin{itemize}
+      \item \texttt{(Barack Obama, place\_of\_birth, Honolulu)}
+      \item \texttt{(Justin Bieber, profession, Singer)}
+    \end{itemize}
+  \end{exampleblock}
+  \vspace{0.15cm}
+  \textbf{Two core challenges:}
+  \begin{itemize}
+    \item \textbf{Knowledge Retrieval}: Find relevant entities, relations, or subgraphs.
+    \item \textbf{Semantic Parsing}: Convert NL question $\to$ executable logical form (SPARQL, S-expression).
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+% Section 2: Background — Previous KBQA Methods
+% ============================================================
+\section{Previous KBQA Methods}
+
+% Section divider slide
+\begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center,shadow=false,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+\subsection{Three KBQA Paradigms}
+\begin{frame}[shrink=8]{\insertsubsection}
+  \begin{block}{(a) IR-based Methods}
+    Retrieve triples/subgraphs from KB, then infer answer. \\
+    Techniques: NER + Entity Linking + Subgraph Retrieval. \\
+    \textit{Examples: KV-Mem, NSM+h, TransferNet.}
+  \end{block}
+  \begin{block}{(b) SP-based Methods}
+    Translate question into executable logical form. \\
+    \textbf{Step-wise:} Build query graph step by step (STAGG, QGG). \\
+    \textbf{Seq2seq:} T5 generates full S-expression $\to$ SPARQL (DecAF, TIARA).
+  \end{block}
+  \begin{block}{(c) LLM-based Methods}
+    Use large LLMs (ChatGPT, GPT-4) reasoning, retrieval from KG. \\
+    \textit{Examples: StructGPT, Pangu, ToG.} \\
+    \textcolor{red}{Limitation:} Closed-source, cannot fine-tune $\to$ poor structured output.
+  \end{block}
+\end{frame}
+
+\subsection{Problems with Previous Methods}
+\begin{frame}[shrink=8]{\insertsubsection}
+  \begin{alertblock}{(i) Low Retrieval Efficiency}
+    Entity spans identified from NL question first, then entity/relation retrieval. NL structure $\neq$ KB structure $\to$ requires many dedicated models (NER, EL, relation retriever).
+  \end{alertblock}
+  \vspace{0.15cm}
+  \begin{alertblock}{(ii) Retrieval Errors Hurt Semantic Parsing}
+    SP-based methods feed retrieved triples into seq2seq input. Wrong/noisy triples $\to$ mislead parser. Too many triples $\to$ context too long $\to$ performance drops.
+  \end{alertblock}
+  \vspace{0.15cm}
+  \begin{alertblock}{(iii) Overly Complex Pipelines}
+    KBQA decomposed into many sub-tasks $\to$ long, fragile pipelines $\to$ hard to reproduce, migrate, and error propagation.
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+% Section 3: ChatKBQA Overview
+% ============================================================
+\section{ChatKBQA Overview}
+
+% Section divider slide
+\begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center,shadow=false,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+\subsection{Input \& Output}
+\begin{frame}[shrink=5]{\insertsubsection}
+  \begin{block}{Input}
+    \textbf{Natural Language Question} \\
+    \textit{"Who plays Ken Barlow in Coronation Street?"}
+  \end{block}
+  \vspace{0.15cm}
+  \begin{block}{Intermediate: Logical Form Skeleton (S-expression)}
+    \footnotesize\texttt{(JOIN (R [tv, regular tv appearance, actor]) \\
+      \hspace{1em}(AND (JOIN [tv, regular tv appearance, character] [Ken Barlow]) \\
+      \hspace{2em}(JOIN (R [tv, tv program, regular cast]) [Coronation Street])))}
+    \normalsize \\
+    Entity/relation are \textit{labels}, not KB IDs yet.
+  \end{block}
+  \vspace{0.15cm}
+  \begin{block}{Output: Grounded Logical Form $\to$ SPARQL $\to$ Answer}
+    \footnotesize\texttt{(JOIN (R tv.regular\_tv\_appearance.actor) \\
+      \hspace{1em}(AND (JOIN ... m.015lwh) (JOIN ... m.01\_2n)))}
+    \normalsize \\
+    Execute on KB $\to$ \textbf{Final Answer Set} + interpretable reasoning path.
+  \end{block}
+\end{frame}
+
+\subsection{Core Idea: Generate-then-Retrieve}
+\begin{frame}{\insertsubsection}
+  \begin{exampleblock}{Core Innovation}
+    ChatKBQA \textbf{reverses} the traditional pipeline: \\
+    \hspace{1em} Old: \textbf{Retrieve} $\to$ Generate \\
+    \hspace{1em} New: \textbf{Generate} $\to$ Retrieve
+  \end{exampleblock}
+  \vspace{0.3cm}
+  \textbf{Clear Division of Labor:}
+  \begin{itemize}
+    \item \textbf{LLM} does what it does best: understand semantic structure $\to$ generate logical form skeleton.
+    \item \textbf{Retrieval} does what it does best: map phrase $\to$ exact KB symbol.
+  \end{itemize}
+  \vspace{0.3cm}
+  \textbf{Result:} Simpler, more robust, and interpretable pipeline achieving \textbf{SOTA} on WebQSP \& CWQ.
+\end{frame}
+
+% NEW: Pipeline Comparison slide
+\begin{frame}[shrink=15]{Pipeline Comparison}
+\begin{columns}[T]
+  \column{0.48\textwidth}
+  \begin{block}{Previous: Retrieve-then-Generate}
+    \begin{enumerate}\small
+      \item Entity/Relation Retrieval\\
+            \textcolor{gray}{\footnotesize from NL question}
+      \item Retrieved triples fed into seq2seq
+      \item Seq2seq generates logical form
+      \item Convert \& execute on KB
+    \end{enumerate}
+    \vspace{4pt}
+    \textbf{Problems:}
+    \begin{itemize}\small
+      \item[$\times$] Noisy retrieval misleads parser
+      \item[$\times$] Long context $\to$ forgetting
+      \item[$\times$] Complex multi-stage pipeline
+    \end{itemize}
+  \end{block}
+
+  \column{0.48\textwidth}
+  \begin{alertblock}{ChatKBQA: Generate-then-Retrieve}
+    \begin{enumerate}\small
+      \item Fine-tuned LLM generates\\
+            logical form skeleton
+      \item Entity Retrieval\\
+            \textcolor{gray}{\footnotesize from generated phrases}
+      \item Relation Retrieval\\
+            \textcolor{gray}{\footnotesize from entity neighborhood}
+      \item Convert \& execute on KB
+    \end{enumerate}
+    \vspace{4pt}
+    \textbf{Advantages:}
+    \begin{itemize}\small
+      \item[$\checkmark$] No retrieval noise during generation
+      \item[$\checkmark$] Focused retrieval (phrase-level)
+      \item[$\checkmark$] Simpler, plug-and-play pipeline
+    \end{itemize}
+  \end{alertblock}
+\end{columns}
+\end{frame}
+
+\subsection{Overall Framework Pipeline}
+\begin{frame}[shrink=15]{Overall Framework Pipeline}
+
+% [FIGURE PLACEHOLDER — insert Figure 3 here when ready]
+
+\begin{center}
+\small
+\begin{tabular}{cl}
+  \textbf{[INPUT]} & Natural Language Question \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{Step 1} & Instruction Fine-Tuning on open-source LLM \\
+                  & \textcolor{gray}{\footnotesize(Training phase — Llama-2, ChatGLM2, Baichuan2)} \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{Step 2} & Logical Form Generation via Beam Search \\
+                  & \textcolor{gray}{\footnotesize(S-expression with entity labels, not KB IDs)} \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{Step 3} & Unsupervised Entity Retrieval \\
+                  & \textcolor{gray}{\footnotesize(phrase $\to$ top-$k$ KB entities by similarity)} \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{Step 4} & Unsupervised Relation Retrieval \\
+                  & \textcolor{gray}{\footnotesize(search only in neighborhood of retrieved entities)} \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{Step 5} & Convert grounded logical form $\to$ SPARQL \\[4pt]
+  $\downarrow$ & \\[2pt]
+  \textbf{[OUTPUT]} & Execute on KB $\to$ Answer Set + Reasoning Path \\
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ============================================================
+% Section 4: ChatKBQA Methodology
+% ============================================================
+\section{ChatKBQA Methodology}
+
+% Section divider slide
+\begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center,shadow=false,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+\subsection{Module 1: Efficient Fine-Tuning on LLMs}
+\begin{frame}{\insertsubsection}
+  \textbf{Goal:} Teach the LLM semantic parsing — translate NL question $\to$ S-expression.
+  \vspace{0.2cm}
+
+  \textbf{Instruction Tuning Data Format:}
+  \begin{exampleblock}{}
+    \footnotesize
+    \textbf{Instruction:} "Generate a Logical Form query for the given question." \\
+    \textbf{Input:} "Q: \{what is the name of justin bieber brother\}" \\
+    \textbf{Output:} \texttt{(AND (JOIN [people, person, gender] [Male]) ...)}
+  \end{exampleblock}
+  \small Key: Entity IDs (e.g. \texttt{m.06w2sn5}) replaced by \textbf{labels} (e.g. \texttt{[Justin Bieber]}).
+\end{frame}
+
+\begin{frame}{Module 1: PEFT Methods \& Supported LLMs}
+  \textbf{Parameter-Efficient Fine-Tuning (PEFT):}
+  \begin{center}
+  \small
+  \begin{tabular}{ll}
+    \hline
+    \textbf{Method} & \textbf{Description} \\
+    \hline
+    \textbf{LoRA} $\checkmark$ & Low-Rank Adaptation. \textbf{Best performance.} \\
+    QLoRA & LoRA + quantization. Lower memory. \\
+    P-Tuning v2 & Trainable continuous prompts. \\
+    Freeze & Freeze most layers. Fast but lower accuracy. \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.2cm}
+  \textbf{Supported LLMs:} Llama-2-7B/13B, ChatGLM2-6B, Baichuan2-7B/13B
+\end{frame}
+
+% Image placeholder on its OWN slide
+\begin{frame}{Module 1: Fine-Tuning Diagram}
+  \begin{center}
+    \includegraphics[height=0.82\textheight,keepaspectratio]{images/finetuning.png}
+  \end{center}
+\end{frame}
+
+\subsection{Module 2: Logical Form Generation}
+\begin{frame}[shrink=5]{\insertsubsection}
+  Fine-tuned LLM receives NL question $\to$ generates candidate S-expressions (with labels, not KB IDs).
+  \vspace{0.15cm}
+  \begin{exampleblock}{Example (Figure 3)}
+    \footnotesize
+    \textbf{Q:} "Who plays Ken Barlow in Coronation Street?" \\
+    \textbf{Output:} \texttt{(JOIN (R [tv, regular tv appearance, actor]) \\
+    \hspace{1em}(AND ... [Ken Barlow] ... [Coronation Street]))}
+  \end{exampleblock}
+  \textbf{Beam Search} — generates multiple candidate logical forms $\mathbf{C}$:
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Metric} & \textbf{Score} & \textbf{Meaning} \\
+    \hline
+    EM (Exact Match) & $\sim$63\% & Perfect match with ground truth \\
+    BM (Beam Match) & $\sim$74\% & $\geq$1 candidate is correct \\
+    SM (Skeleton Match) & $\sim$91\% & Correct skeleton in candidates \\
+    \hline
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% Image placeholder on its OWN slide
+\begin{frame}{Module 2: Generation Diagram}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth,keepaspectratio]{images/logicalform.png}
+  \end{center}
+\end{frame}
+
+\subsection{Module 3: Unsupervised Retrieval}
+\begin{frame}[shrink=5]{Module 3A: Entity Retrieval}
+  For each entity phrase $e$ in the generated logical form:
+  \begin{enumerate}
+    \item Compute similarity: $\text{SimiEntities}(e, e')$ for all $e' \in \text{KB}$.
+    \item Select top-$k_e$ candidates exceeding threshold $t_e$ $\to$ \texttt{elist}.
+    \item Permute entity positions in logical form candidates.
+  \end{enumerate}
+  \begin{exampleblock}{Example}
+    \footnotesize
+    \texttt{[Ken Barlow]} $\to$ \texttt{m.015lwh} (98.01\%) \\
+    \texttt{[Coronation Street]} $\to$ \texttt{m.01\_2n} (98.01\%)
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}[shrink=5]{Module 3B: Relation Retrieval}
+  After entity retrieval, for each relation phrase $r$:
+  \begin{enumerate}
+    \item Search only in the \textbf{neighborhood} of retrieved entities (not full KB!) $\to$ reduces search space drastically.
+    \item Compute similarity: $\text{SimiRelations}(r, r')$ for candidate relations.
+    \item Select top-$k_r$ candidates $\to$ final grounded candidates $\mathbf{C''}$.
+  \end{enumerate}
+  \begin{block}{Why neighborhood, not full KB?}
+  \small
+  The full Freebase relation set has $\sim$6,000+ relations.
+  Searching all of them for every phrase is expensive: $O(k_1 \cdot n_r \cdot |R|)$.
+  By restricting to \textbf{relations adjacent to already-retrieved entities},
+  the candidate set shrinks from thousands to tens of relations
+  — while keeping all relevant candidates. This is possible \emph{only} because
+  entity retrieval runs first.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Module 3B: Retrieval Methods}
+  \textbf{Supported retrieval methods:}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Method} & \textbf{Type} & \textbf{Note} \\
+    \hline
+    \textbf{SimCSE} $\checkmark$ & Dense & \textbf{Best performance.} \\
+    Contriever & Dense & Competitive, unsupervised. \\
+    BM25 & Lexical & Simpler, lower accuracy. \\
+    \hline
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% Image placeholder on its OWN slide
+\begin{frame}{Module 3: Retrieval Diagram}
+  \begin{center}
+    \includegraphics[width=0.98\textwidth,keepaspectratio]{images/retrieval.png}
+  \end{center}
+\end{frame}
+
+\subsection{Module 4: Interpretable Query Execution}
+\begin{frame}[shrink=5]{\insertsubsection}
+  For each grounded logical form in $\mathbf{C''}$ (ordered by probability):
+  \begin{enumerate}
+    \item Convert $F \to$ SPARQL query $q = \text{Convert}(F)$.
+    \item Execute $q$ on KB: $A = \text{Execute}(q|K)$.
+    \item Return first valid answer set $A$ (with full SPARQL reasoning path).
+  \end{enumerate}
+  \vspace{0.3cm}
+  \textbf{Error Analysis (WebQSP test set):}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Error Type} & \textbf{Rate} & \textbf{Cause} \\
+    \hline
+    Skeleton error & 40.10\% & LLM structural mistakes \\
+    Entity retrieval error & 27.17\% & Wrong KB entity linked \\
+    Relation retrieval error & 19.48\% & Wrong relation linked \\
+    SPARQL conversion error & 13.26\% & Convert/execute failure \\
+    \hline
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% ============================================================
+% Section 5: Analysis & Results
+% ============================================================
+\section{Analysis \& Results}
+
+% Section divider slide
+\begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center,shadow=false,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par
+  \end{beamercolorbox}
+  \vfill
+\end{frame}
+
+\subsection{Datasets}
+\begin{frame}{\insertsubsection}
+  Both datasets use \textbf{Freebase} as the KB.
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Metric} & \textbf{WebQSP} & \textbf{CWQ} \\
+    \hline
+    Total Questions & 4,737 & 34,689 \\
+    Train / Test & 3,098 / 1,639 & 27,639 / 3,531 \\
+    LF Skeletons & 34 & 174 \\
+    Entities & 2,461 & 11,422 \\
+    Relations & 628 & 845 \\
+    Difficulty & Simple, 1-2 hop & Complex, multi-hop \\
+    \hline
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\subsection{Main Results \& Plug-and-Play Design}
+\begin{frame}[shrink=5]{\insertsubsection}
+  \textbf{SOTA Results (Table 1):}
+  \begin{itemize}
+    \item \textbf{WebQSP}: F1=79.8, Hits@1=83.2, Acc=73.8
+    \item \textbf{CWQ}: F1=77.8, Hits@1=82.7, Acc=73.3
+    \item Best setup: Llama-2-7B + LoRA + SimCSE (WebQSP), Llama-2-13B + LoRA + SimCSE (CWQ)
+  \end{itemize}
+  \vspace{0.15cm}
+  \textbf{Plug-and-Play} — three components swappable independently:
+  \begin{center}
+  \small
+  \begin{tabular}{ll}
+    \hline
+    \textbf{Component} & \textbf{Options} \\
+    \hline
+    LLM & Llama-2 7B/13B, ChatGLM2-6B, Baichuan2 \\
+    Fine-tuning & LoRA, QLoRA, P-Tuning v2, Freeze \\
+    Retrieval & SimCSE, Contriever, BM25 \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+  \begin{block}{Selected results from plug-and-play experiments (WebQSP, beam=8)}
+  \small
+  \begin{tabular}{lll r}
+    \toprule
+    LLM & Tuning & Retrieval & F1 \\
+    \midrule
+    Llama-2-7B  & LoRA & SimCSE & 80.0 \\
+    Llama-2-13B & LoRA & SimCSE & \textbf{82.6} \\
+    Llama-2-13B & QLoRA & SimCSE & 81.9 \\
+    ChatGLM2-6B & LoRA & SimCSE & 79.8 \\
+    Llama-2-13B & LoRA & Contriever & 81.5 \\
+    Llama-2-13B & LoRA & BM25 & 79.8 \\
+    \bottomrule
+  \end{tabular}
+  \end{block}
+\end{frame}
+
+\subsection{Conclusion \& Challenges}
+\begin{frame}[shrink=5]{\insertsubsection}
+  \begin{exampleblock}{Key Strengths}
+    \begin{itemize}
+      \item Elegant \textbf{generate-then-retrieve} idea — simple and effective.
+      \item \textbf{Plug-and-play}: easy to upgrade components.
+      \item \textbf{Interpretable}: SPARQL reasoning path, easy to debug.
+      \item \textbf{SOTA} on WebQSP \& CWQ benchmarks (ACL 2024 Findings).
+    \end{itemize}
+  \end{exampleblock}
+  \begin{alertblock}{Remaining Challenges}
+    \begin{itemize}
+      \item Skeleton error is the largest error source (40\%) — quality of fine-tuning data matters.
+      \item Entity retrieval is costly at scale: $O(b \cdot n_e \cdot |E|)$.
+      \item Not yet tested on Wikidata or DBpedia.
+      \item Complex multi-hop questions remain difficult.
+    \end{itemize}
+  \end{alertblock}
+  \begin{block}{Future Directions (from authors)}
+  \small
+  \begin{itemize}
+    \item \textbf{Training set design:} Graph sampling from KG to create
+          more diverse (question, logical form) pairs
+    \item \textbf{Complex question decomposition:} Chain-of-Thought or
+          Agent-based approaches to break down multi-hop questions
+    \item \textbf{Broader KB support:} Extend beyond Freebase to Wikidata,
+          DBpedia, and Cypher-based KGs (e.g.\ Neo4j)
+    \item \textbf{Domain applications:} Medical, finance, telecom ---
+          build KB via LLM extraction, then fine-tune ChatKBQA
+  \end{itemize}
+  \end{block}
+\end{frame}
