@@ -1,0 +1,330 @@
+\section{Weekly Update}
+
+\subsection{Previous Week Tasks \& Current Progress}
+\begin{frame}[fragile]{\insertsubsection}
+  \small
+  \textbf{Previous week tasks}
+  \begin{itemize}
+    \item Implement 2 agent to run tasks in webarena dataset.
+    \item Implement generate synthetic data from LLM by exploration.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Current working progress}
+  \begin{itemize}
+    \item \textbf{Done:} Phase 1 (Exploration + Task Generation) implemented and runnable.
+    \item \textbf{Done:} Phase 2 (Collection + Trajectory Recording) implemented and runnable.
+    \item \textbf{Pending roadmap:} Phase 3--5 not fully implemented yet.
+  \end{itemize}
+\end{frame}
+
+\section{LLM Exploration}
+
+\subsection{Slide 1: Agent Setup and Execution}
+\begin{frame}[fragile]{\insertsubsection}
+  \small
+  \textbf{Agent used to run exploration}
+  \begin{itemize}
+    \item Browser-use based agent in Phase 1.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Execution flow}
+  \begin{enumerate}
+    \item Start from one target website.
+    \item Visit diverse pages and collect cleaned HTML.
+    \item Summarize site type and primary interactions.
+  \end{enumerate}
+\end{frame}
+
+\subsection{Slide 2: Web Exploration to Task Creation}
+\begin{frame}[fragile]{\insertsubsection}
+  \small
+  \textbf{How to explore web and create tasks}
+  \begin{itemize}
+    \item Use \textbf{browser-use} agent to explore pages and create SiteMap first.
+    \item Feed SiteMap artifact to the generator LLM (no browser).
+    \item Generate executable tasks (\texttt{description}, \texttt{url\_hint}, \texttt{task\_type}, \texttt{estimated\_steps}).
+    \item Apply refinement + deduplication to improve quality.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Practical note}
+  \begin{itemize}
+    \item Existing tasks are loaded as dedup context before writing new JSONL.
+  \end{itemize}
+\end{frame}
+
+\subsection{SiteMap Schema}
+\begin{frame}[fragile]{\insertsubsection}
+  \scriptsize
+  \begin{verbatim}
+{
+  "base_url": "string",
+  "site_type": "string",
+  "primary_interactions": ["string"],
+  "explored_pages": [
+    {
+      "url": "string",
+      "title": "string|null",
+      "page_type": "string",
+      "notable_content": "string",
+      "interactive_elements": [
+        {
+          "element_type": "string",
+          "text": "string|null",
+          "action_hint": "string"
+        }
+      ],
+      "cleaned_html": "string"
+    }
+  ],
+  "site_summary": "string"
+}
+  \end{verbatim}
+\end{frame}
+
+\subsection{Task Schema}
+\begin{frame}[fragile]{\insertsubsection}
+  \scriptsize
+  \begin{verbatim}
+{
+  "id": "uuid7",
+  "description": "string",
+  "url_hint": "string",
+  "task_type": "string",
+  "estimated_steps": 1
+}
+  \end{verbatim}
+\end{frame}
+
+\subsection{Slide 3: Raw Data Format After Running Tasks (Done)}
+\begin{frame}[fragile]{\insertsubsection}
+  \small
+  \textbf{Status: DONE}
+  \begin{itemize}
+    \item Raw data format after running tasks is now stable and documented.
+  \end{itemize}
+
+  \vspace{0.1cm}
+  \textbf{Per-trajectory payload}
+  \begin{itemize}
+    \item \texttt{annotation\_id}, \texttt{confirmed\_task}, \texttt{action\_reprs}
+    \item Step-level \texttt{actions}: \texttt{raw\_html}, \texttt{cleaned\_html}, operation, pos/neg candidates.
+  \end{itemize}
+\end{frame}
+
+\section{Processing Format}
+
+\subsection{Input Format and Output Format (Done)}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Status: DONE}
+  \begin{itemize}
+    \item Input and output contracts are defined for implemented phases.
+  \end{itemize}
+
+  \vspace{0.12cm}
+  \textbf{Input format}
+  \begin{itemize}
+    \item Phase 1 input: \texttt{url}, \texttt{max\_explore\_steps}, \texttt{num\_tasks}
+    \item Phase 2 input: Phase 1 task JSONL + sibling sitemap + runtime args
+  \end{itemize}
+
+  \vspace{0.12cm}
+  \textbf{Output format}
+  \begin{itemize}
+    \item Task JSONL (one task per line) for execution.
+    \item Trajectory JSONL (one executed task per line) for downstream training/eval.
+  \end{itemize}
+\end{frame}
+
+\subsection{Raw Agent Response to Trajectory (Done)}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Status: DONE}
+  \begin{itemize}
+    \item Conversion path from raw agent responses to trajectory records is implemented.
+  \end{itemize}
+
+  \vspace{0.12cm}
+  \textbf{Transformation logic}
+  \begin{enumerate}
+    \item Capture pre-step DOM snapshot (\texttt{raw\_html}, \texttt{cleaned\_html}).
+    \item Normalize operation (\texttt{CLICK/TYPE/SELECT}) and keep original operator.
+    \item Build positive/negative element candidates.
+    \item Append final structured record to JSONL.
+  \end{enumerate}
+\end{frame}
+
+\section{Data Schema}
+
+\subsection{Trajectory Schema (Raw)}
+\begin{frame}[fragile]{\insertsubsection}
+  \scriptsize
+  \begin{verbatim}
+{
+  "annotation_id": "uuid7-or-phase1-id",
+  "task": "string",
+  "history": [
+    {
+      "state": {
+        "dom_state": "browser-use serialized DOM state",
+        "url": "string"
+      },
+      "model_output": {
+        "action": [
+          {
+            "click|input|select|...": {
+              "index": 1,
+              "text|value|option": "string"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  \end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{\insertsubsection\ (cont.)}
+  \scriptsize
+  \begin{verbatim}
+  "captured_pre_actions": [
+    {
+      "step_number": 1,
+      "raw_html": "string",
+      "cleaned_html": "string",
+      "actions": ["agent action dicts for this step"],
+      "pos_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string",
+          "is_original_target": true,
+          "is_top_level_target": true
+        }
+      ],
+      "neg_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string"
+        }
+      ]
+    }
+  ],
+  "website_override": "string",
+  "domain_override": "string",
+  "subdomain_override": "string"
+}
+  \end{verbatim}
+\end{frame}
+
+\subsection{Trajectory Schema (After Format)}
+\begin{frame}[fragile]{\insertsubsection}
+  \scriptsize
+  \begin{verbatim}
+{
+  "annotation_id": "uuid7-or-phase1-id",
+  "website": "string",
+  "domain": "string",
+  "subdomain": "string",
+  "confirmed_task": "string",
+  "action_reprs": ["string"],
+  "actions": [
+    {
+      "action_uid": "uuid7",
+      "raw_html": "string",
+      "cleaned_html": "string",
+      "operation": {
+        "original_op": "string",
+        "value": "string",
+        "op": "CLICK|TYPE|SELECT"
+      },
+  \end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{\insertsubsection\ (cont.)}
+  \scriptsize
+  \begin{verbatim}
+      "pos_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string",
+          "is_original_target": true,
+          "is_top_level_target": true
+        }
+      ],
+      "neg_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string"
+        }
+      ]
+    }
+  ]
+}
+  \end{verbatim}
+\end{frame}
+
+\section{Next Work}
+
+\subsection{Transfer Data to Natural Language (In Progress)}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Status: IN PROGRESS}
+  \begin{itemize}
+    \item Current focus: convert structured trajectory data to natural-language samples.
+    \item Target output: human-readable instruction/history pairs for training.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Planned steps}
+  \begin{itemize}
+    \item Define text templates for state-action transitions.
+    \item Preserve key fields (\texttt{confirmed\_task}, action intent, element context).
+    \item Validate readability and faithfulness against original trajectory.
+  \end{itemize}
+\end{frame}
+
+\section{SLM Architecture}
+
+\subsection{Training Strategy and Compute Request}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Architecture decision}
+  \begin{itemize}
+    \item Use \textbf{full fine-tuning} for SLM training.
+    \item Training data source: processed trajectories + natural-language transformed data.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Resource request}
+  \begin{itemize}
+    \item Request \textbf{1 A100 GPU} for SLM training.
+    \item Rationale: stable training throughput and feasible training time for full fine-tuning.
+  \end{itemize}
+\end{frame}
+
+\section{Evaluation}
+
+\subsection{Post-training Comparison}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Evaluation plan}
+  \begin{itemize}
+    \item After SLM training, compare \textbf{SLM vs LLM baseline}.
+    \item Use the same task set and execution conditions for fair comparison.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Comparison aspects}
+  \begin{itemize}
+    \item Task success rate.
+    \item Trajectory quality (efficiency, invalid actions, step consistency).
+    \item Practical trade-off: quality vs compute cost.
+  \end{itemize}
+\end{frame}

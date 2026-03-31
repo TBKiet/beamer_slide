@@ -1,0 +1,20 @@
+\beamer@sectionintoc {1}{Weekly Update}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Previous Week Tasks \& Current Progress}{4}{0}{1}
+\beamer@sectionintoc {2}{LLM Exploration}{5}{0}{2}
+\beamer@subsectionintoc {2}{1}{Slide 1: Agent Setup and Execution}{6}{0}{2}
+\beamer@subsectionintoc {2}{2}{Slide 2: Web Exploration to Task Creation}{7}{0}{2}
+\beamer@subsectionintoc {2}{3}{SiteMap Schema}{8}{0}{2}
+\beamer@subsectionintoc {2}{4}{Task Schema}{9}{0}{2}
+\beamer@subsectionintoc {2}{5}{Slide 3: Raw Data Format After Running Tasks (Done)}{10}{0}{2}
+\beamer@sectionintoc {3}{Processing Format}{11}{0}{3}
+\beamer@subsectionintoc {3}{1}{Input Format and Output Format (Done)}{12}{0}{3}
+\beamer@subsectionintoc {3}{2}{Raw Agent Response to Trajectory (Done)}{13}{0}{3}
+\beamer@sectionintoc {4}{Data Schema}{14}{0}{4}
+\beamer@subsectionintoc {4}{1}{Trajectory Schema (Raw)}{15}{0}{4}
+\beamer@subsectionintoc {4}{2}{Trajectory Schema (After Format)}{17}{0}{4}
+\beamer@sectionintoc {5}{Next Work}{19}{0}{5}
+\beamer@subsectionintoc {5}{1}{Transfer Data to Natural Language (In Progress)}{20}{0}{5}
+\beamer@sectionintoc {6}{SLM Architecture}{21}{0}{6}
+\beamer@subsectionintoc {6}{1}{Training Strategy and Compute Request}{22}{0}{6}
+\beamer@sectionintoc {7}{Evaluation}{23}{0}{7}
+\beamer@subsectionintoc {7}{1}{Post-training Comparison}{24}{0}{7}

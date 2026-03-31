@@ -1,0 +1,187 @@
+\headcommand {\slideentry {0}{0}{1}{1/1}{}{0}}
+\headcommand {\beamer@framepages {1}{1}}
+\headcommand {\slideentry {0}{0}{2}{2/2}{}{0}}
+\headcommand {\beamer@framepages {2}{2}}
+\headcommand {\beamer@sectionpages {1}{2}}
+\headcommand {\beamer@subsectionpages {1}{2}}
+\headcommand {\sectionentry {1}{Last Meeting}{3}{Last Meeting}{0}}
+\headcommand {\slideentry {1}{0}{1}{3/3}{}{0}}
+\headcommand {\beamer@framepages {3}{3}}
+\headcommand {\beamer@subsectionpages {3}{3}}
+\headcommand {\beamer@subsectionentry {0}{1}{1}{4}{Assigned Tasks and Weekly Work}}
+\headcommand {\slideentry {1}{1}{1}{4/4}{Assigned Tasks and Weekly Work}{0}}
+\headcommand {\beamer@framepages {4}{4}}
+\headcommand {\slideentry {1}{1}{2}{5/5}{Assigned Tasks and Weekly Work}{0}}
+\headcommand {\beamer@framepages {5}{5}}
+\headcommand {\beamer@subsectionpages {4}{5}}
+\headcommand {\beamer@subsectionentry {0}{1}{2}{6}{Completed and Not Completed}}
+\headcommand {\slideentry {1}{2}{1}{6/6}{Completed and Not Completed}{0}}
+\headcommand {\beamer@framepages {6}{6}}
+\headcommand {\slideentry {1}{2}{2}{7/7}{Completed and Not Completed}{0}}
+\headcommand {\beamer@framepages {7}{7}}
+\headcommand {\beamer@sectionpages {3}{7}}
+\headcommand {\beamer@subsectionpages {6}{7}}
+\headcommand {\sectionentry {2}{Paper Overview}{8}{Paper Overview}{0}}
+\headcommand {\slideentry {2}{0}{1}{8/8}{}{0}}
+\headcommand {\beamer@framepages {8}{8}}
+\headcommand {\beamer@subsectionpages {8}{8}}
+\headcommand {\beamer@subsectionentry {0}{2}{1}{9}{General Information}}
+\headcommand {\slideentry {2}{1}{1}{9/9}{General Information}{0}}
+\headcommand {\beamer@framepages {9}{9}}
+\headcommand {\slideentry {2}{1}{2}{10/10}{General Information}{0}}
+\headcommand {\beamer@framepages {10}{10}}
+\headcommand {\beamer@subsectionpages {9}{10}}
+\headcommand {\beamer@subsectionentry {0}{2}{2}{11}{Core Idea}}
+\headcommand {\slideentry {2}{2}{1}{11/11}{Core Idea}{0}}
+\headcommand {\beamer@framepages {11}{11}}
+\headcommand {\slideentry {2}{2}{2}{12/12}{Core Idea}{0}}
+\headcommand {\beamer@framepages {12}{12}}
+\headcommand {\beamer@sectionpages {8}{12}}
+\headcommand {\beamer@subsectionpages {11}{12}}
+\headcommand {\sectionentry {3}{Problem \& Motivation}{13}{Problem \& Motivation}{0}}
+\headcommand {\slideentry {3}{0}{1}{13/13}{}{0}}
+\headcommand {\beamer@framepages {13}{13}}
+\headcommand {\beamer@subsectionpages {13}{13}}
+\headcommand {\beamer@subsectionentry {0}{3}{1}{14}{Why This Study Matters}}
+\headcommand {\slideentry {3}{1}{1}{14/14}{Why This Study Matters}{0}}
+\headcommand {\beamer@framepages {14}{14}}
+\headcommand {\slideentry {3}{1}{2}{15/15}{Why This Study Matters}{0}}
+\headcommand {\beamer@framepages {15}{15}}
+\headcommand {\beamer@subsectionpages {14}{15}}
+\headcommand {\beamer@subsectionentry {0}{3}{2}{16}{Motivation}}
+\headcommand {\slideentry {3}{2}{1}{16/16}{Motivation}{0}}
+\headcommand {\beamer@framepages {16}{16}}
+\headcommand {\slideentry {3}{2}{2}{17/17}{Motivation}{0}}
+\headcommand {\beamer@framepages {17}{17}}
+\headcommand {\beamer@sectionpages {13}{17}}
+\headcommand {\beamer@subsectionpages {16}{17}}
+\headcommand {\sectionentry {4}{Architecture and Pipeline}{18}{Architecture and Pipeline}{0}}
+\headcommand {\slideentry {4}{0}{1}{18/18}{}{0}}
+\headcommand {\beamer@framepages {18}{18}}
+\headcommand {\beamer@subsectionpages {18}{18}}
+\headcommand {\beamer@subsectionentry {0}{4}{1}{19}{Architecture Figure}}
+\headcommand {\slideentry {4}{1}{1}{19/19}{Architecture Figure}{0}}
+\headcommand {\beamer@framepages {19}{19}}
+\headcommand {\slideentry {4}{1}{2}{20/20}{Architecture Figure}{0}}
+\headcommand {\beamer@framepages {20}{20}}
+\headcommand {\beamer@subsectionpages {19}{20}}
+\headcommand {\beamer@subsectionentry {0}{4}{2}{21}{Filtering Mechanism}}
+\headcommand {\slideentry {4}{2}{1}{21/21}{Filtering Mechanism}{0}}
+\headcommand {\beamer@framepages {21}{21}}
+\headcommand {\slideentry {4}{2}{2}{22/22}{Filtering Mechanism}{0}}
+\headcommand {\beamer@framepages {22}{22}}
+\headcommand {\beamer@subsectionpages {21}{22}}
+\headcommand {\beamer@subsectionentry {0}{4}{3}{23}{Fine-tuning}}
+\headcommand {\slideentry {4}{3}{1}{23/23}{Fine-tuning}{0}}
+\headcommand {\beamer@framepages {23}{23}}
+\headcommand {\slideentry {4}{3}{2}{24/24}{Fine-tuning}{0}}
+\headcommand {\beamer@framepages {24}{24}}
+\headcommand {\beamer@sectionpages {18}{24}}
+\headcommand {\beamer@subsectionpages {23}{24}}
+\headcommand {\sectionentry {5}{Key Contributions}{25}{Key Contributions}{0}}
+\headcommand {\slideentry {5}{0}{1}{25/25}{}{0}}
+\headcommand {\beamer@framepages {25}{25}}
+\headcommand {\beamer@subsectionpages {25}{25}}
+\headcommand {\beamer@subsectionentry {0}{5}{1}{26}{Data and Evaluation Contributions}}
+\headcommand {\slideentry {5}{1}{1}{26/26}{Data and Evaluation Contributions}{0}}
+\headcommand {\beamer@framepages {26}{26}}
+\headcommand {\slideentry {5}{1}{2}{27/27}{Data and Evaluation Contributions}{0}}
+\headcommand {\beamer@framepages {27}{27}}
+\headcommand {\beamer@sectionpages {25}{27}}
+\headcommand {\beamer@subsectionpages {26}{27}}
+\headcommand {\sectionentry {6}{Limitations}{28}{Limitations}{0}}
+\headcommand {\slideentry {6}{0}{1}{28/28}{}{0}}
+\headcommand {\beamer@framepages {28}{28}}
+\headcommand {\beamer@subsectionpages {28}{28}}
+\headcommand {\beamer@subsectionentry {0}{6}{1}{29}{Risks and Weaknesses}}
+\headcommand {\slideentry {6}{1}{1}{29/29}{Risks and Weaknesses}{0}}
+\headcommand {\beamer@framepages {29}{29}}
+\headcommand {\slideentry {6}{1}{2}{30/30}{Risks and Weaknesses}{0}}
+\headcommand {\beamer@framepages {30}{30}}
+\headcommand {\beamer@sectionpages {28}{30}}
+\headcommand {\beamer@subsectionpages {29}{30}}
+\headcommand {\sectionentry {7}{Experimental Results}{31}{Experimental Results}{0}}
+\headcommand {\slideentry {7}{0}{1}{31/31}{}{0}}
+\headcommand {\beamer@framepages {31}{31}}
+\headcommand {\beamer@subsectionpages {31}{31}}
+\headcommand {\beamer@subsectionentry {0}{7}{1}{32}{Overall Performance}}
+\headcommand {\slideentry {7}{1}{1}{32/32}{Overall Performance}{0}}
+\headcommand {\beamer@framepages {32}{32}}
+\headcommand {\slideentry {7}{1}{2}{33/33}{Overall Performance}{0}}
+\headcommand {\beamer@framepages {33}{33}}
+\headcommand {\beamer@subsectionpages {32}{33}}
+\headcommand {\beamer@subsectionentry {0}{7}{2}{34}{Result Interpretation}}
+\headcommand {\slideentry {7}{2}{1}{34/34}{Result Interpretation}{0}}
+\headcommand {\beamer@framepages {34}{34}}
+\headcommand {\slideentry {7}{2}{2}{35/35}{Result Interpretation}{0}}
+\headcommand {\beamer@framepages {35}{35}}
+\headcommand {\beamer@sectionpages {31}{35}}
+\headcommand {\beamer@subsectionpages {34}{35}}
+\headcommand {\sectionentry {8}{Conclusion}{36}{Conclusion}{0}}
+\headcommand {\slideentry {8}{0}{1}{36/36}{}{0}}
+\headcommand {\beamer@framepages {36}{36}}
+\headcommand {\beamer@subsectionpages {36}{36}}
+\headcommand {\beamer@subsectionentry {0}{8}{1}{37}{Takeaways}}
+\headcommand {\slideentry {8}{1}{1}{37/37}{Takeaways}{0}}
+\headcommand {\beamer@framepages {37}{37}}
+\headcommand {\slideentry {8}{1}{2}{38/38}{Takeaways}{0}}
+\headcommand {\beamer@framepages {38}{38}}
+\headcommand {\beamer@sectionpages {36}{38}}
+\headcommand {\beamer@subsectionpages {37}{38}}
+\headcommand {\sectionentry {9}{Our Architecture}{39}{Our Architecture}{0}}
+\headcommand {\slideentry {9}{0}{1}{39/39}{}{0}}
+\headcommand {\beamer@framepages {39}{39}}
+\headcommand {\beamer@subsectionpages {39}{39}}
+\headcommand {\beamer@subsectionentry {0}{9}{1}{40}{Our Pipeline Figure}}
+\headcommand {\slideentry {9}{1}{1}{40/40}{Our Pipeline Figure}{0}}
+\headcommand {\beamer@framepages {40}{40}}
+\headcommand {\slideentry {9}{1}{2}{41/41}{Our Pipeline Figure}{0}}
+\headcommand {\beamer@framepages {41}{41}}
+\headcommand {\beamer@subsectionpages {40}{41}}
+\headcommand {\beamer@subsectionentry {0}{9}{2}{42}{SLM-Centric Adaptation}}
+\headcommand {\slideentry {9}{2}{1}{42/42}{SLM-Centric Adaptation}{0}}
+\headcommand {\beamer@framepages {42}{42}}
+\headcommand {\slideentry {9}{2}{2}{43/43}{SLM-Centric Adaptation}{0}}
+\headcommand {\beamer@framepages {43}{43}}
+\headcommand {\beamer@subsectionpages {42}{43}}
+\headcommand {\beamer@subsectionentry {0}{9}{3}{44}{Module 1: Pretraining}}
+\headcommand {\slideentry {9}{3}{1}{44/44}{Module 1: Pretraining}{0}}
+\headcommand {\beamer@framepages {44}{44}}
+\headcommand {\slideentry {9}{3}{2}{45/45}{Module 1: Pretraining}{0}}
+\headcommand {\beamer@framepages {45}{45}}
+\headcommand {\beamer@subsectionpages {44}{45}}
+\headcommand {\beamer@subsectionentry {0}{9}{4}{46}{Module 2: Raw Data Collection}}
+\headcommand {\slideentry {9}{4}{1}{46/46}{Module 2: Raw Data Collection}{0}}
+\headcommand {\beamer@framepages {46}{46}}
+\headcommand {\slideentry {9}{4}{2}{47/47}{Module 2: Raw Data Collection}{0}}
+\headcommand {\beamer@framepages {47}{47}}
+\headcommand {\beamer@subsectionpages {46}{47}}
+\headcommand {\beamer@subsectionentry {0}{9}{5}{48}{Module 3: Synthetic Data Generation}}
+\headcommand {\slideentry {9}{5}{1}{48/48}{Module 3: Synthetic Data Generation}{0}}
+\headcommand {\beamer@framepages {48}{48}}
+\headcommand {\slideentry {9}{5}{2}{49/49}{Module 3: Synthetic Data Generation}{0}}
+\headcommand {\beamer@framepages {49}{49}}
+\headcommand {\beamer@subsectionpages {48}{49}}
+\headcommand {\beamer@subsectionentry {0}{9}{6}{50}{Module 4: Fine-Tuning (Self-Improvement)}}
+\headcommand {\slideentry {9}{6}{1}{50/50}{Module 4: Fine-Tuning (Self-Improvement)}{0}}
+\headcommand {\beamer@framepages {50}{50}}
+\headcommand {\slideentry {9}{6}{2}{51/51}{Module 4: Fine-Tuning (Self-Improvement)}{0}}
+\headcommand {\beamer@framepages {51}{51}}
+\headcommand {\beamer@subsectionpages {50}{51}}
+\headcommand {\beamer@subsectionentry {0}{9}{7}{52}{Fine-tuning}}
+\headcommand {\slideentry {9}{7}{1}{52/52}{Fine-tuning}{0}}
+\headcommand {\beamer@framepages {52}{52}}
+\headcommand {\slideentry {9}{7}{2}{53/53}{Fine-tuning}{0}}
+\headcommand {\beamer@framepages {53}{53}}
+\headcommand {\beamer@sectionpages {39}{53}}
+\headcommand {\beamer@subsectionpages {52}{53}}
+\headcommand {\sectionentry {10}{Meeting}{54}{Meeting}{0}}
+\headcommand {\slideentry {10}{0}{1}{54/54}{}{0}}
+\headcommand {\beamer@framepages {54}{54}}
+\headcommand {\slideentry {10}{0}{2}{55/55}{}{0}}
+\headcommand {\beamer@framepages {55}{55}}
+\headcommand {\beamer@partpages {1}{55}}
+\headcommand {\beamer@subsectionpages {54}{55}}
+\headcommand {\beamer@sectionpages {54}{55}}
+\headcommand {\beamer@documentpages {55}}
+\headcommand {\gdef \inserttotalframenumber {55}}

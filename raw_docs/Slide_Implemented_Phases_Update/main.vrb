@@ -1,0 +1,23 @@
+\frametitle{\insertsubsection \ (cont.)}
+\scriptsize
+  \begin{verbatim}
+      "pos_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string",
+          "is_original_target": true,
+          "is_top_level_target": true
+        }
+      ],
+      "neg_candidates": [
+        {
+          "tag": "string",
+          "attributes": "json-string",
+          "backend_node_id": "string"
+        }
+      ]
+    }
+  ]
+}
+  \end{verbatim}

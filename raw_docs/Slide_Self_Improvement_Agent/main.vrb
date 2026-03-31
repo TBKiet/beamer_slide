@@ -1,0 +1,25 @@
+\frametitle{\insertsubsection }
+\small
+\begin{verbatim}
+[Base model on WebArena]
+          |
+          v
+[Collect in-domain trajectories]
+          |
+          v
+[Filter with self-critique]
+          |
+          v
+[Generate out-of-domain data]
+          |
+          v
+[Fine-tune with QLoRA]
+\end{verbatim}
+
+\normalsize
+\textbf{Three data mixtures:}
+\begin{itemize}
+  \item Mixture A: In-domain only
+  \item Mixture B: In-domain + out-of-domain
+  \item Mixture C: Out-of-domain only
+\end{itemize}

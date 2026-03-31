@@ -1,0 +1,31 @@
+\beamer@sectionintoc {1}{Last Meeting}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Assigned Tasks and Weekly Work}{4}{0}{1}
+\beamer@subsectionintoc {1}{2}{Completed and Not Completed}{6}{0}{1}
+\beamer@sectionintoc {2}{Paper Overview}{8}{0}{2}
+\beamer@subsectionintoc {2}{1}{General Information}{9}{0}{2}
+\beamer@subsectionintoc {2}{2}{Core Idea}{11}{0}{2}
+\beamer@sectionintoc {3}{Problem \& Motivation}{13}{0}{3}
+\beamer@subsectionintoc {3}{1}{Why This Study Matters}{14}{0}{3}
+\beamer@subsectionintoc {3}{2}{Motivation}{16}{0}{3}
+\beamer@sectionintoc {4}{Architecture and Pipeline}{18}{0}{4}
+\beamer@subsectionintoc {4}{1}{Architecture Figure}{19}{0}{4}
+\beamer@subsectionintoc {4}{2}{Filtering Mechanism}{21}{0}{4}
+\beamer@subsectionintoc {4}{3}{Fine-tuning}{23}{0}{4}
+\beamer@sectionintoc {5}{Key Contributions}{25}{0}{5}
+\beamer@subsectionintoc {5}{1}{Data and Evaluation Contributions}{26}{0}{5}
+\beamer@sectionintoc {6}{Limitations}{28}{0}{6}
+\beamer@subsectionintoc {6}{1}{Risks and Weaknesses}{29}{0}{6}
+\beamer@sectionintoc {7}{Experimental Results}{31}{0}{7}
+\beamer@subsectionintoc {7}{1}{Overall Performance}{32}{0}{7}
+\beamer@subsectionintoc {7}{2}{Result Interpretation}{34}{0}{7}
+\beamer@sectionintoc {8}{Conclusion}{36}{0}{8}
+\beamer@subsectionintoc {8}{1}{Takeaways}{37}{0}{8}
+\beamer@sectionintoc {9}{Our Architecture}{39}{0}{9}
+\beamer@subsectionintoc {9}{1}{Our Pipeline Figure}{40}{0}{9}
+\beamer@subsectionintoc {9}{2}{SLM-Centric Adaptation}{42}{0}{9}
+\beamer@subsectionintoc {9}{3}{Module 1: Pretraining}{44}{0}{9}
+\beamer@subsectionintoc {9}{4}{Module 2: Raw Data Collection}{46}{0}{9}
+\beamer@subsectionintoc {9}{5}{Module 3: Synthetic Data Generation}{48}{0}{9}
+\beamer@subsectionintoc {9}{6}{Module 4: Fine-Tuning (Self-Improvement)}{50}{0}{9}
+\beamer@subsectionintoc {9}{7}{Fine-tuning}{52}{0}{9}
+\beamer@sectionintoc {10}{Meeting}{54}{0}{10}

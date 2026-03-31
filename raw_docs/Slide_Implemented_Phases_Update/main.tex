@@ -1,0 +1,35 @@
+% Import preamble (documentclass, theme)
+\input{config/preamble}
+
+% Import metadata (title, author, date, logo)
+\input{config/metadata}
+
+\begin{document}
+
+% Title page frame
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Remove logo from the next slides
+\logo{}
+
+% Outline frame
+\begin{frame}{Outline}
+    \small
+    \tableofcontents[hideallsubsections]
+\end{frame}
+
+% Show outline before each section
+\AtBeginSection[]
+{
+    \begin{frame}{Outline}
+        \small
+        \tableofcontents[currentsection,hideallsubsections]
+    \end{frame}
+}
+
+% Import sections
+\input{sections/01_project_update}
+
+\end{document}

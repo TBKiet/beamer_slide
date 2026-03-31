@@ -1,0 +1,320 @@
+% Large Language Models Can Self-Improve at Web Agent Tasks
+
+\section{Last Meeting}
+
+\subsection{Assigned Tasks and Weekly Work}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Assigned tasks}
+  \begin{itemize}
+    \item Generate more synthetic data
+    \item Explore fine-tuning methods for SLM
+    \item Select a suitable SLM model
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Work this week}
+  \begin{itemize}
+    \item Studied the paper (self-improvement for web agents)
+    \item Designed the SLM pipeline
+    \item Generated sample synthetic data
+  \end{itemize}
+\end{frame}
+
+\subsection{Completed and Not Completed}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Completed}
+  \begin{itemize}
+    \item Completed the SLM self-improvement pipeline design
+    \item Built the synthetic data generation workflow (in-domain + OOD)
+    \item Generated initial sample data
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Not completed}
+  \begin{itemize}
+    \item Have not generated large-scale data yet
+    \item Have not identified a suitable SLM model
+  \end{itemize}
+\end{frame}
+
+\section{Paper Overview}
+
+\subsection{General Information}
+\begin{frame}{\insertsubsection}
+  \begin{itemize}
+    \item \textbf{Title:} Large Language Models Can Self-Improve at Web Agent Tasks
+    \item \textbf{Task:} Evaluate whether LLMs can improve themselves on long-horizon web-agent tasks.
+    \item \textbf{Benchmark:} WebArena.
+  \end{itemize}
+\end{frame}
+
+\subsection{Core Idea}
+\begin{frame}{\insertsubsection}
+  \textbf{Short Definition:}
+  \begin{itemize}
+    \item An LLM can improve agent performance by generating its own training data.
+    \item This process does not require manually labeled ground-truth data.
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \textbf{Core Mechanism:}
+  \begin{enumerate}
+    \item Run the base model to collect trajectories.
+    \item Filter low-quality trajectories with self-critique and environment-error checks.
+    \item Generate additional synthetic data and fine-tune the model.
+  \end{enumerate}
+\end{frame}
+
+\section{Problem \& Motivation}
+
+\subsection{Why This Study Matters}
+\begin{frame}{\insertsubsection}
+  \textbf{Data bottleneck:}
+  \begin{itemize}
+    \item Training data for multi-step decision-making is scarce.
+    \item Collecting web-interaction trajectories is time-consuming and expensive.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Evaluation challenges:}
+  \begin{itemize}
+    \item Aggregate benchmark scores do not reflect per-step trajectory quality well.
+    \item Automatic trajectory evaluation remains an open problem.
+  \end{itemize}
+\end{frame}
+
+\subsection{Motivation}
+\begin{frame}{\insertsubsection}
+  \begin{itemize}
+    \item Self-improvement already shows promise on standard NLP tasks.
+    \item Its effectiveness on long-horizon web tasks is still unclear.
+    \item The paper asks: \textit{Can an LLM learn to become a better web agent by itself?}
+  \end{itemize}
+\end{frame}
+
+\section{Architecture and Pipeline}
+
+\subsection{Architecture Figure}
+\begin{frame}{\insertsubsection}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.75\textheight,keepaspectratio]{images/architecture.png}
+\end{frame}
+
+\subsection{Filtering Mechanism}
+\begin{frame}{\insertsubsection}
+  \textbf{Unsupervised filtering rules:}
+  \begin{itemize}
+    \item \textbf{Self-critique (model surrender):} remove trajectories where the model says the task is impossible or cannot continue.
+    \item \textbf{Refusal stop actions:} discard evasive endings such as \texttt{stop [N/A]}, \texttt{stop [No]}, or \texttt{stop []}.
+    \item \textbf{Environment/parsing errors:} filter actions causing WebArena execution errors or unparsable syntax.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Impact:}
+  \begin{itemize}
+    \item Increases retained-data success rate from \~7\% to \~43\%.
+    \item Produces cleaner trajectories before fine-tuning.
+  \end{itemize}
+\end{frame}
+
+\subsection{Fine-tuning}
+\begin{frame}{\insertsubsection}
+  \small
+  \textbf{Core methodology:}
+  \begin{itemize}
+    \item \textbf{Technique:} QLoRA (Quantized Low-Rank Adaptation).
+    \item \textbf{Objective:} auto-regressive next-token prediction loss ($L_{FT}$) to optimize the next action ($a_t$) given the objective, current observation, and previous action.
+    \item \textbf{Independent parallel training:} mixtures A, B, C are fine-tuned as separate models ($\mathcal{M}_A$, $\mathcal{M}_B$, $\mathcal{M}_C$) from the same base for comparison (not sequential).
+  \end{itemize}
+
+  \vspace{0.12cm}
+  \textbf{Three data mixtures:}
+  \begin{itemize}
+    \item Mixture A: In-domain only
+    \item Mixture B: In-domain + out-of-domain
+    \item Mixture C: Out-of-domain only
+  \end{itemize}
+\end{frame}
+
+\section{Key Contributions}
+
+\subsection{Data and Evaluation Contributions}
+\begin{frame}{\insertsubsection}
+  \textbf{Contribution 1 - Synthetic data generation:}
+  \begin{itemize}
+    \item Proposes unsupervised procedures to collect and filter trajectories for complex tasks.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Contribution 2 - Two new metrics:}
+  \begin{itemize}
+    \item \textbf{Capability Score:} measures whether an agent acquires new capabilities or only becomes more robust in existing ones.
+    \item \textbf{$VERTEX_{DTW}$:} uses Dynamic Time Warping to align variable-length trajectories and penalize inefficient paths.
+  \end{itemize}
+\end{frame}
+
+\section{Limitations}
+
+\subsection{Risks and Weaknesses}
+\begin{frame}{\insertsubsection}
+  \begin{itemize}
+    \item \textbf{Error reinforcement:} Self-improvement may amplify incorrect behaviors from the base model.
+    \item \textbf{Metric limitations:}
+    \begin{itemize}
+      \item $VERTEX_{DTW}$ relies on GPT-4-generated references instead of human gold trajectories.
+      \item Capability Score depends on hand-designed templates and cosine-similarity grouping.
+    \end{itemize}
+    \item \textbf{Diminishing returns:} later self-improvement rounds produce more trajectories but lower average quality.
+  \end{itemize}
+\end{frame}
+
+\section{Experimental Results}
+
+\subsection{Overall Performance}
+\begin{frame}{\insertsubsection}
+\small
+\begin{tabular}{p{0.34\textwidth} p{0.58\textwidth}}
+\textbf{Setting} & \textbf{Observation} \\
+Mixture B & Best result; +18 correctly solved tasks vs. base model \\
+Functional correctness & 7.14\% $\rightarrow$ 9.36\% (31\% relative improvement) \\
+Mixtures A, B & Net +5 capabilities vs. base (\~24\% relative improvement) \\
+Mixture C & Lower trajectory quality, \~1.6x longer paths, and \~3.9x more invalid actions \\
+\end{tabular}
+\end{frame}
+
+\subsection{Result Interpretation}
+\begin{frame}{\insertsubsection}
+  \begin{itemize}
+    \item Combining in-domain and out-of-domain data creates a complementary effect (Mixture B).
+    \item Out-of-domain data alone is usually insufficient to preserve agent behavior quality.
+    \item Self-improvement works, but it requires strict synthetic-data quality control.
+  \end{itemize}
+\end{frame}
+
+\section{Conclusion}
+
+\subsection{Takeaways}
+\begin{frame}{\insertsubsection}
+  \textbf{Main messages:}
+  \begin{enumerate}
+    \item LLMs can self-improve on web-agent tasks even without ground-truth labels.
+    \item The quality and diversity of synthetic data determine the gain ceiling.
+    \item Fine-grained trajectory evaluation is necessary to avoid an illusion of progress.
+  \end{enumerate}
+
+  \vspace{0.2cm}
+  \textbf{Practical implication:}
+  \begin{itemize}
+    \item This approach is a promising path to scale web agents with lower data-labeling cost.
+  \end{itemize}
+\end{frame}
+
+\section{Our Architecture}
+
+\subsection{Our Pipeline Figure}
+\begin{frame}[t]{\insertsubsection}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{images/pipeline.png}
+  \vspace{0.18cm}
+  \raggedright
+  \small
+  \textbf{Four modules (overview):}
+  \begin{enumerate}
+    \item \textbf{Pretraining} --- Mind2Web $\rightarrow$ pretrained SLM
+    \item \textbf{Raw Data Collection} --- trajectories \texttt{(state, action)}; noisy, low success rate
+    \item \textbf{Synthetic Data Generation} --- filter + offline LLM $\rightarrow$ $D_{\mathrm{syn}}$
+    \item \textbf{Fine-Tuning (Self-Improvement)} --- pretrained SLM + $D_{\mathrm{syn}}$ $\rightarrow$ SLM\textsubscript{ft}
+  \end{enumerate}
+\end{frame}
+
+\subsection{SLM-Centric Adaptation}
+\begin{frame}{\insertsubsection}
+  \textbf{Core adaptation from the original paper:}
+  \begin{itemize}
+    \item We adapt the self-improvement framework to a \textbf{Small Language Model (SLM)} setting.
+    \item A strong LLM is used \textbf{only for offline synthetic data generation}.
+    \item The LLM is \textbf{not used during fine-tuning or inference} of the SLM.
+  \end{itemize}
+
+  \vspace{0.15cm}
+  \textbf{Goal:}
+  \begin{itemize}
+    \item Achieve self-improvement with lower compute cost while preserving trajectory quality.
+  \end{itemize}
+\end{frame}
+
+\subsection{Module 1: Pretraining}
+\begin{frame}{\insertsubsection}
+  \maybeModuleImage[width=0.92\textwidth,height=0.44\textheight,keepaspectratio]{images/pretrain_module.png}
+  \raggedright
+  \begin{itemize}
+    \item Train SLM on \textbf{Mind2Web (train split)}.
+    \item Learn:
+    \begin{itemize}
+      \item UI navigation
+      \item action patterns
+    \end{itemize}
+    \item \textbf{Output:} Pretrained SLM
+  \end{itemize}
+\end{frame}
+
+\subsection{Module 2: Raw Data Collection}
+\begin{frame}[t]{\insertsubsection}
+  \maybeModuleImage[width=0.92\textwidth,height=0.44\textheight,keepaspectratio]{images/raw_data_module.png}
+  \raggedright
+  \begin{itemize}
+    \item Run LLM agent on \textbf{Mind2Web}.
+    \item Collect:
+    \begin{itemize}
+      \item trajectories \texttt{(state, action)}
+    \end{itemize}
+    \item \textbf{Problem:} noisy, low success rate
+  \end{itemize}
+\end{frame}
+
+\subsection{Module 3: Synthetic Data Generation}
+\begin{frame}{\insertsubsection}
+  \maybeModuleImage[width=0.92\textwidth,height=0.44\textheight,keepaspectratio]{images/synthetic_data_module.png}
+  \raggedright
+  \begin{itemize}
+    \item \textbf{Filter:} remove failed / invalid trajectories
+    \item \textbf{Generate} (LLM, offline):
+    \begin{itemize}
+      \item new tasks
+      \item synthetic environments
+    \end{itemize}
+    \item \textbf{Output:} Synthetic Dataset (\textbf{$D_{\mathrm{syn}}$})
+  \end{itemize}
+\end{frame}
+
+\subsection{Module 4: Fine-Tuning (Self-Improvement)}
+\begin{frame}{\insertsubsection}
+  \maybeModuleImage[width=0.92\textwidth,height=0.44\textheight,keepaspectratio]{images/finetuning_module.png}
+  \raggedright
+  \begin{itemize}
+    \item Train: \textbf{Pretrained SLM + $D_{\mathrm{syn}}$ $\rightarrow$ SLM\textsubscript{ft}}
+    \item \textbf{Objective:} predict next action
+    \item \textbf{Result:} improved agent
+    \item Strong LLM is used \textbf{only} for offline data generation; \textbf{not} during SLM fine-tuning.
+  \end{itemize}
+\end{frame}
+
+\subsection{Fine-tuning}
+\begin{frame}{\insertsubsection}
+  \textbf{Candidate approaches for SLM:}
+  \begin{itemize}
+    \item Full fine-tuning
+    \item LoRA
+    \item Prompt fine-tuning
+  \end{itemize}
+\end{frame}
+
+\section{Meeting}
+
+\begin{frame}{\insertsection}
+  \begin{itemize}
+    \item \textbf{Tasks}
+  \end{itemize}
+\end{frame}

@@ -1,0 +1,100 @@
+\headcommand {\slideentry {0}{0}{1}{1/1}{}{0}}
+\headcommand {\beamer@framepages {1}{1}}
+\headcommand {\slideentry {0}{0}{2}{2/2}{}{0}}
+\headcommand {\beamer@framepages {2}{2}}
+\headcommand {\beamer@sectionpages {1}{2}}
+\headcommand {\beamer@subsectionpages {1}{2}}
+\headcommand {\sectionentry {1}{Weekly Update}{3}{Weekly Update}{0}}
+\headcommand {\slideentry {1}{0}{1}{3/3}{}{0}}
+\headcommand {\beamer@framepages {3}{3}}
+\headcommand {\beamer@subsectionpages {3}{3}}
+\headcommand {\beamer@subsectionentry {0}{1}{1}{4}{Previous Week Tasks \& Current Progress}}
+\headcommand {\slideentry {1}{1}{1}{4/4}{Previous Week Tasks \& Current Progress}{0}}
+\headcommand {\beamer@framepages {4}{4}}
+\headcommand {\beamer@sectionpages {3}{4}}
+\headcommand {\beamer@subsectionpages {4}{4}}
+\headcommand {\sectionentry {2}{LLM Exploration}{5}{LLM Exploration}{0}}
+\headcommand {\slideentry {2}{0}{1}{5/5}{}{0}}
+\headcommand {\beamer@framepages {5}{5}}
+\headcommand {\beamer@subsectionpages {5}{5}}
+\headcommand {\beamer@subsectionentry {0}{2}{1}{6}{Slide 1: Agent Setup and Execution}}
+\headcommand {\slideentry {2}{1}{1}{6/6}{Slide 1: Agent Setup and Execution}{0}}
+\headcommand {\beamer@framepages {6}{6}}
+\headcommand {\beamer@subsectionpages {6}{6}}
+\headcommand {\beamer@subsectionentry {0}{2}{2}{7}{Slide 2: Web Exploration to Task Creation}}
+\headcommand {\slideentry {2}{2}{1}{7/7}{Slide 2: Web Exploration to Task Creation}{0}}
+\headcommand {\beamer@framepages {7}{7}}
+\headcommand {\beamer@subsectionpages {7}{7}}
+\headcommand {\beamer@subsectionentry {0}{2}{3}{8}{SiteMap Schema}}
+\headcommand {\slideentry {2}{3}{1}{8/8}{SiteMap Schema}{0}}
+\headcommand {\beamer@framepages {8}{8}}
+\headcommand {\beamer@subsectionpages {8}{8}}
+\headcommand {\beamer@subsectionentry {0}{2}{4}{9}{Task Schema}}
+\headcommand {\slideentry {2}{4}{1}{9/9}{Task Schema}{0}}
+\headcommand {\beamer@framepages {9}{9}}
+\headcommand {\beamer@subsectionpages {9}{9}}
+\headcommand {\beamer@subsectionentry {0}{2}{5}{10}{Slide 3: Raw Data Format After Running Tasks (Done)}}
+\headcommand {\slideentry {2}{5}{1}{10/10}{Slide 3: Raw Data Format After Running Tasks (Done)}{0}}
+\headcommand {\beamer@framepages {10}{10}}
+\headcommand {\beamer@sectionpages {5}{10}}
+\headcommand {\beamer@subsectionpages {10}{10}}
+\headcommand {\sectionentry {3}{Processing Format}{11}{Processing Format}{0}}
+\headcommand {\slideentry {3}{0}{1}{11/11}{}{0}}
+\headcommand {\beamer@framepages {11}{11}}
+\headcommand {\beamer@subsectionpages {11}{11}}
+\headcommand {\beamer@subsectionentry {0}{3}{1}{12}{Input Format and Output Format (Done)}}
+\headcommand {\slideentry {3}{1}{1}{12/12}{Input Format and Output Format (Done)}{0}}
+\headcommand {\beamer@framepages {12}{12}}
+\headcommand {\beamer@subsectionpages {12}{12}}
+\headcommand {\beamer@subsectionentry {0}{3}{2}{13}{Raw Agent Response to Trajectory (Done)}}
+\headcommand {\slideentry {3}{2}{1}{13/13}{Raw Agent Response to Trajectory (Done)}{0}}
+\headcommand {\beamer@framepages {13}{13}}
+\headcommand {\beamer@sectionpages {11}{13}}
+\headcommand {\beamer@subsectionpages {13}{13}}
+\headcommand {\sectionentry {4}{Data Schema}{14}{Data Schema}{0}}
+\headcommand {\slideentry {4}{0}{1}{14/14}{}{0}}
+\headcommand {\beamer@framepages {14}{14}}
+\headcommand {\beamer@subsectionpages {14}{14}}
+\headcommand {\beamer@subsectionentry {0}{4}{1}{15}{Trajectory Schema (Raw)}}
+\headcommand {\slideentry {4}{1}{1}{15/15}{Trajectory Schema (Raw)}{0}}
+\headcommand {\beamer@framepages {15}{15}}
+\headcommand {\slideentry {4}{1}{2}{16/16}{Trajectory Schema (Raw)}{0}}
+\headcommand {\beamer@framepages {16}{16}}
+\headcommand {\beamer@subsectionpages {15}{16}}
+\headcommand {\beamer@subsectionentry {0}{4}{2}{17}{Trajectory Schema (After Format)}}
+\headcommand {\slideentry {4}{2}{1}{17/17}{Trajectory Schema (After Format)}{0}}
+\headcommand {\beamer@framepages {17}{17}}
+\headcommand {\slideentry {4}{2}{2}{18/18}{Trajectory Schema (After Format)}{0}}
+\headcommand {\beamer@framepages {18}{18}}
+\headcommand {\beamer@sectionpages {14}{18}}
+\headcommand {\beamer@subsectionpages {17}{18}}
+\headcommand {\sectionentry {5}{Next Work}{19}{Next Work}{0}}
+\headcommand {\slideentry {5}{0}{1}{19/19}{}{0}}
+\headcommand {\beamer@framepages {19}{19}}
+\headcommand {\beamer@subsectionpages {19}{19}}
+\headcommand {\beamer@subsectionentry {0}{5}{1}{20}{Transfer Data to Natural Language (In Progress)}}
+\headcommand {\slideentry {5}{1}{1}{20/20}{Transfer Data to Natural Language (In Progress)}{0}}
+\headcommand {\beamer@framepages {20}{20}}
+\headcommand {\beamer@sectionpages {19}{20}}
+\headcommand {\beamer@subsectionpages {20}{20}}
+\headcommand {\sectionentry {6}{SLM Architecture}{21}{SLM Architecture}{0}}
+\headcommand {\slideentry {6}{0}{1}{21/21}{}{0}}
+\headcommand {\beamer@framepages {21}{21}}
+\headcommand {\beamer@subsectionpages {21}{21}}
+\headcommand {\beamer@subsectionentry {0}{6}{1}{22}{Training Strategy and Compute Request}}
+\headcommand {\slideentry {6}{1}{1}{22/22}{Training Strategy and Compute Request}{0}}
+\headcommand {\beamer@framepages {22}{22}}
+\headcommand {\beamer@sectionpages {21}{22}}
+\headcommand {\beamer@subsectionpages {22}{22}}
+\headcommand {\sectionentry {7}{Evaluation}{23}{Evaluation}{0}}
+\headcommand {\slideentry {7}{0}{1}{23/23}{}{0}}
+\headcommand {\beamer@framepages {23}{23}}
+\headcommand {\beamer@subsectionpages {23}{23}}
+\headcommand {\beamer@subsectionentry {0}{7}{1}{24}{Post-training Comparison}}
+\headcommand {\slideentry {7}{1}{1}{24/24}{Post-training Comparison}{0}}
+\headcommand {\beamer@framepages {24}{24}}
+\headcommand {\beamer@partpages {1}{24}}
+\headcommand {\beamer@subsectionpages {24}{24}}
+\headcommand {\beamer@sectionpages {23}{24}}
+\headcommand {\beamer@documentpages {24}}
+\headcommand {\gdef \inserttotalframenumber {24}}

@@ -1,0 +1,18 @@
+\documentclass{beamer}
+
+\usetheme{Antibes}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{vntex}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{graphicx}
+
+% Include a module diagram only if the file exists under images/ (path relative to main.tex).
+\newcommand{\maybeModuleImage}[2][]{%
+  \IfFileExists{#2}{%
+    \par\centering
+    \includegraphics[#1]{#2}\par
+    \vspace{0.2cm}\ignorespaces
+  }{}%
+}
