@@ -1,0 +1,15 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 4 --- Iterate trajectories}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} loaded graph; \texttt{prefixes} map.
+  \item \textbf{Processing:} triple nested loop \textbf{Node $\rightarrow$ Task $\rightarrow$ Trajectory}; include \texttt{positive\_trajs} (reward $>0$) and \texttt{negative\_trajs} (reward $\leq 0$).
+  \item \textbf{Output:} stream of \texttt{(node, task, traj)} for downstream steps.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+for node in g.nodes.values():
+    for task in node.tasks.values():
+        for traj in task.positive_trajs + task.negative_trajs:
+            ...
+\end{lstlisting}

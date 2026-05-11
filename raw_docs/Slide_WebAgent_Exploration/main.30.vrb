@@ -1,0 +1,15 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 2 --- Build navigation graph}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} \texttt{Graph} from step 1.
+  \item \textbf{Processing:} scan \texttt{node.prefixes}; keep edges tagged \texttt{[NAV]} or from \texttt{NavExplorerAgent}; weight = prefix length; keep only \textbf{shortest} parallel A$\rightarrow$B paths.
+  \item \textbf{Output:} \texttt{networkx.DiGraph} --- URLs as nodes; edges carry \texttt{weight}, \texttt{trace}.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+def build_nx_graph(g: Graph) -> nx.DiGraph:
+    netG = nx.DiGraph()
+    # add_edge(start, end, weight=len(prefix), trace=prefix)
+    return netG
+\end{lstlisting}

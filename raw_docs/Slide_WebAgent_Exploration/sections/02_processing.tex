@@ -1,0 +1,225 @@
+%% Processing: overview + hub/detail (same rhythm as Exploration)
+\newcommand{\ProcRawHubLine}[4]{%
+  \item \ifnum#2>#1\relax{\color{black!38}#4}\else\hyperlink{#3}{#4}\fi
+}
+\newcommand{\ProcRawHubBody}[1]{%
+  \begin{enumerate}\setlength\itemsep{0.3em}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{4pt}
+    \ProcRawHubLine{#1}{1}{raw-step-1}{Step 1: Load graph (\texttt{Graph.load})}
+    \ProcRawHubLine{#1}{2}{raw-step-2}{Step 2: Build \texttt{nx.DiGraph} from NAV prefixes}
+    \ProcRawHubLine{#1}{3}{raw-step-3}{Step 3: Shortest prefixes from root (\texttt{is\_prefix\_step})}
+    \ProcRawHubLine{#1}{4}{raw-step-4}{Step 4: Node $\rightarrow$ Task $\rightarrow$ Trajectory}
+    \ProcRawHubLine{#1}{5}{raw-step-5}{Step 5: Prefix prepend (policy + reward)}
+    \ProcRawHubLine{#1}{6}{raw-step-6}{Step 6: Emit JSONL (one line per step)}
+  \end{enumerate}%
+}
+\newcommand{\ProcRawHubFrame}[1]{%
+  \begingroup
+  \setbeamertemplate{frametitle}{}%
+  \edef\ProcRawHubTmp{\noexpand\begin{frame}[squeeze,t,shrink=14,label={proc-raw-hub-#1}]}%
+  \ProcRawHubTmp
+    \small\setlength{\leftmargini}{1.15em}
+    {\normalsize\textbf{Raw pipeline (\texttt{generate\_dataset.py}) --- steps}}%
+    \par\vspace{0.35em}
+    \ProcRawHubBody{#1}%
+  \end{frame}%
+  \endgroup
+}
+
+\newcommand{\ProcFinHubLine}[4]{%
+  \item \ifnum#2>#1\relax{\color{black!38}#4}\else\hyperlink{#3}{#4}\fi
+}
+\newcommand{\ProcFinHubBody}[1]{%
+  \begin{enumerate}\setlength\itemsep{0.3em}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{4pt}
+    \ProcFinHubLine{#1}{1}{proc-step-1}{Step 1: Read raw JSONL}
+    \ProcFinHubLine{#1}{2}{proc-step-2}{Step 2: Clean \& filter trajectories}
+    \ProcFinHubLine{#1}{3}{proc-step-3}{Step 3: Prefix stitching (optional)}
+    \ProcFinHubLine{#1}{4}{proc-step-4}{Step 4: Skip / keep filter}
+    \ProcFinHubLine{#1}{5}{proc-step-5}{Step 5: SFT formatting (JSONL)}
+  \end{enumerate}%
+}
+\newcommand{\ProcFinHubFrame}[1]{%
+  \begingroup
+  \setbeamertemplate{frametitle}{}%
+  \edef\ProcFinHubTmp{\noexpand\begin{frame}[squeeze,t,shrink=14,label={proc-fin-hub-#1}]}%
+  \ProcFinHubTmp
+    \small\setlength{\leftmargini}{1.15em}
+    {\normalsize\textbf{Processed pipeline (\texttt{process\_dataset.py}) --- steps}}%
+    \par\vspace{0.35em}
+    \ProcFinHubBody{#1}%
+  \end{frame}%
+  \endgroup
+}
+
+\subsection{Overview}
+\begin{frame}[t,label=processing-overview]{Processing: Overview}
+\vspace{0.12cm}
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/image.png}
+\end{frame}
+
+\subsection{Raw data generation}
+\ProcRawHubFrame{1}
+\begin{frame}[t,shrink=17,label=raw-step-1]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 1 --- Load graph}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} exploration graph directory path; cap \texttt{MAX\_NODES\_PER\_DIR} (e.g.\ 20).
+  \item \textbf{Processing:} load nodes, per-trajectory steps, prefix traces; images off to save RAM.
+  \item \textbf{Output:} \texttt{Graph} with \texttt{root}, \texttt{nodes[url]} (\texttt{tasks}, \texttt{prefixes} per node).
+\end{itemize}
+\end{frame}
+
+\ProcRawHubFrame{2}
+\begin{frame}[t,shrink=17,label=raw-step-2]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 2 --- Build navigation graph}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} \texttt{Graph} from step 1.
+  \item \textbf{Processing:} scan \texttt{node.prefixes}; keep edges tagged \texttt{[NAV]} or from \texttt{NavExplorerAgent}; weight = prefix length; keep only \textbf{shortest} parallel A$\rightarrow$B paths.
+  \item \textbf{Output:} \texttt{networkx.DiGraph} --- URLs as nodes; edges carry \texttt{weight}, \texttt{trace}.
+\end{itemize}
+\end{frame}
+
+\ProcRawHubFrame{3}
+\begin{frame}[t,shrink=17,label=raw-step-3]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 3 --- Shortest prefixes}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} \texttt{Graph}, \texttt{netG}.
+  \item \textbf{Processing:} all shortest paths \textbf{root} $\rightarrow$ each node (ties allowed); concatenate step lists; set \texttt{misc['is\_prefix\_step']=True} on prefix steps.
+  \item \textbf{Output:} \texttt{prefixes[url] $\rightarrow$ list[list[steps]]} --- alternative shortest step sequences per node URL.
+\end{itemize}
+\end{frame}
+
+\ProcRawHubFrame{4}
+\begin{frame}[t,shrink=17,label=raw-step-4]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 4 --- Iterate trajectories}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} loaded graph; \texttt{prefixes} map.
+  \item \textbf{Processing:} triple nested loop \textbf{Node $\rightarrow$ Task $\rightarrow$ Trajectory}; include \texttt{positive\_trajs} (reward $>0$) and \texttt{negative\_trajs} (reward $\leq 0$).
+  \item \textbf{Output:} stream of \texttt{(node, task, traj)} for downstream steps.
+\end{itemize}
+\end{frame}
+
+\ProcRawHubFrame{5}
+\begin{frame}[t,shrink=18,label=raw-step-5]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 5 --- Prefix prepending}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} \texttt{node}, \texttt{task}, \texttt{traj}, \texttt{prefixes[node.url]}.
+  \item \textbf{Conditions (all true):} (\texttt{needs\_prefix} absent or true) \textbf{and} \texttt{traj.reward>0} \textbf{and} sampled prefix exists.
+  \item \textbf{Processing:} if all hold: random shortest prefix, prepend to steps, \texttt{is\_traj\_prefixed=True}; else keep steps, \texttt{is\_traj\_prefixed=False}.
+  \item \textbf{Output:} ordered \texttt{traj\_steps} (may start with prefix steps marked \texttt{is\_prefix\_step}).
+\end{itemize}
+\end{frame}
+
+\ProcRawHubFrame{6}
+\begin{frame}[t,shrink=18,label=raw-step-6]{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 6 --- Write raw JSONL}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} \texttt{traj\_steps}; \texttt{node}, \texttt{task}, \texttt{traj}; \texttt{domain}, \texttt{root\_url}.
+  \item \textbf{Processing:} per step: drop \texttt{extra\_element\_properties} from obs; build \texttt{step\_data}, \texttt{traj\_data}, \texttt{node\_data}, \texttt{graph\_data}; 0-based \texttt{step\_number}.
+  \item \textbf{Output:} one JSON object per line (one line per step).
+\end{itemize}
+\end{frame}
+
+\subsection{Raw JSONL output}
+\begin{frame}[fragile,t,shrink=14,label=processing-raw-output]{Processing: Raw output (\texttt{generate\_dataset.py})}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\begin{itemize}\setlength\itemsep{0.22em}
+  \item \textbf{Artifact:} append-only \texttt{.jsonl} (one JSON object per \emph{step}, not per trajectory).
+  \item \textbf{Top-level keys:} \texttt{step\_data}, \texttt{traj\_data}, \texttt{node\_data}, \texttt{graph\_data}.
+  \item \textbf{Typical fields:} action / parsed action / thought / observation / \texttt{misc} (\texttt{is\_prefix\_step}, \ldots); trajectory goal, reward, success, \texttt{traj\_num}, \texttt{traj\_length}, \texttt{is\_traj\_prefixed}; \texttt{node\_url}; \texttt{domain}, \texttt{root\_url}.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "step_data": { "action": "click('229')", "step_number": 0 },
+  "traj_data": { "goal": "...", "reward": 1.0, "traj_num": 42 },
+  "node_data": { "node_url": "http://..." },
+  "graph_data": { "domain": "shopping", "root_url": "http://..." }
+}
+\end{lstlisting}
+\end{frame}
+
+\subsection{Processed data}
+\ProcFinHubFrame{1}
+\begin{frame}[t,shrink=17,label=proc-step-1]{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 1 --- Load raw JSONL}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} path to raw \texttt{.jsonl} from part A.
+  \item \textbf{Processing:} parse each line; split \texttt{traj\_data} / \texttt{step\_data}; buffer steps until \texttt{traj\_num} rolls forward.
+  \item \textbf{Output:} in-memory trajectory objects (\texttt{BrowserGymAgentTrajectoryData}) with step lists.
+\end{itemize}
+\end{frame}
+
+\ProcFinHubFrame{2}
+\begin{frame}[t,shrink=18,label=proc-step-2]{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 2 --- Cleaning \& filtering}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} buffered steps; typically \texttt{INCLUDE\_PREFIX=False}.
+  \item \textbf{Processing:} \texttt{process\_for\_dataset()} removes prefix steps when excluded; drops skipped / incomplete steps; empty traj $\Rightarrow$ \texttt{misc['skip']=True}; invalid \texttt{report\_infeasible} with reward 1; strip trailing \texttt{noop}.
+  \item \textbf{Output:} cleaned trajectory; \texttt{traj.misc['skip']} gates later stages.
+\end{itemize}
+\end{frame}
+
+\ProcFinHubFrame{3}
+\begin{frame}[t,shrink=17,label=proc-step-3]{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 3 --- Prefix stitching (optional)}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} cleaned trajectory; \texttt{PREFIX\_PROB} config.
+  \item \textbf{Status:} \textbf{not active} in reference code (\texttt{PREFIX\_PROB = 0}); scaffold only.
+  \item \textbf{Intended:} prepend shortest root$\rightarrow$page navigation with probability \texttt{PREFIX\_PROB}.
+\end{itemize}
+\end{frame}
+
+\ProcFinHubFrame{4}
+\begin{frame}[t,shrink=17,label=proc-step-4]{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 4 --- Skip / keep filter}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} trajectory after cleaning (and optional prefix stage).
+  \item \textbf{Processing:} if \texttt{traj.misc.get('skip')} $\Rightarrow$ discard; else continue to formatting.
+  \item \textbf{Output:} trajectories eligible for SFT export.
+\end{itemize}
+\end{frame}
+
+\ProcFinHubFrame{5}
+\begin{frame}[t,shrink=18,label=proc-step-5]{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 5 --- SFT formatting}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} valid trajectory; \texttt{SolverPromptBuilder}.
+  \item \textbf{Processing:} per step build \textbf{prompt} (system, goal, AXTree, action space, history) and \textbf{completion} (thought + action); wrap as chat JSON; emit \texttt{step\_idx}, rewards, indices.
+  \item \textbf{Output:} processed JSONL --- one training row per step.
+\end{itemize}
+\end{frame}
+
+\subsection{Processed JSONL output}
+\begin{frame}[fragile,t,shrink=14,label=processing-proc-output]{Processing: Processed output (\texttt{process\_dataset.py})}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\begin{itemize}\setlength\itemsep{0.22em}
+  \item \textbf{Artifact:} processed \texttt{.jsonl} --- one line per step ready for SFT.
+  \item \textbf{Indices:} global \texttt{step\_idx}, \texttt{next\_step\_idx}, \texttt{step\_number}, \texttt{traj\_length}.
+  \item \textbf{Payload:} \texttt{step\_data} holds chat-style \texttt{prompt} / \texttt{completion} message arrays; \texttt{traj\_reward} carries trajectory-level reward.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "step_idx": 1000,
+  "step_data": {
+    "prompt": [{ "role": "system", "content": "..." }],
+    "completion": [{ "role": "assistant", "content": "{...}" }]
+  },
+  "traj_reward": 1.0,
+  "next_step_idx": 1001,
+  "traj_length": 5,
+  "step_number": 0
+}
+\end{lstlisting}
+\end{frame}

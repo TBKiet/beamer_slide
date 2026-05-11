@@ -1,0 +1,13 @@
+\frametitle{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 3 --- Prefix stitching (optional)}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} cleaned trajectory; \texttt{PREFIX\_PROB} config.
+  \item \textbf{Status:} \textbf{not active} in reference code (\texttt{PREFIX\_PROB = 0}); scaffold only.
+  \item \textbf{Intended:} prepend shortest root$\rightarrow$page navigation with probability \texttt{PREFIX\_PROB}.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+INCLUDE_PREFIX = False
+PREFIX_PROB = 0
+\end{lstlisting}

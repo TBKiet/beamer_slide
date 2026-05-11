@@ -1,0 +1,14 @@
+\frametitle{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 2 --- Cleaning \& filtering}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} buffered steps; typically \texttt{INCLUDE\_PREFIX=False}.
+  \item \textbf{Processing:} \texttt{process\_for\_dataset()} removes prefix steps when excluded; drops skipped / incomplete steps; empty traj $\Rightarrow$ \texttt{misc['skip']=True}; invalid \texttt{report\_infeasible} with reward 1; strip trailing \texttt{noop}.
+  \item \textbf{Output:} cleaned trajectory; \texttt{traj.misc['skip']} gates later stages.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+processed_steps = [s for s in processed_steps
+    if not s.misc.get("skip", False)]
+# while last action is noop: pop
+\end{lstlisting}

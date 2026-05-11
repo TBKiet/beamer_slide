@@ -1,0 +1,75 @@
+% 11pt: readable body; 16:9: more horizontal room for columns and code.
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usetheme{Antibes}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{vntex}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{etoolbox}
+
+% Frame content margins (horizontal padding inside the main text area).
+\setbeamersize{text margin left=0.72cm,text margin right=0.72cm}
+
+% Title / section titles on slides (consistent hierarchy).
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\normalsize}
+
+\lstdefinestyle{jsonslide}{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framerule=1pt,
+  framesep=1pt,
+  rulecolor=\color{structure!50},
+  aboveskip=0pt,
+  belowskip=0pt,
+  lineskip=-0.06em,
+  backgroundcolor=\color{structure!3}
+}
+% Larger JSON for exploration schema slides
+\lstdefinestyle{jsonslidelarge}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framerule=1pt,
+  framesep=2pt,
+  rulecolor=\color{structure!50},
+  aboveskip=0pt,
+  belowskip=0pt,
+  lineskip=0.02em,
+  backgroundcolor=\color{structure!3}
+}
+\lstdefinestyle{pyslide}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=leftline,
+  framerule=0.8pt,
+  framesep=2pt,
+  rulecolor=\color{structure!40},
+  aboveskip=0pt,
+  belowskip=0pt,
+  lineskip=0.02em,
+  backgroundcolor=\color{structure!3}
+}
+
+% Space below frametitle before body (tweak with global margins).
+\AtBeginEnvironment{frame}{\vskip0.28cm}

@@ -1,0 +1,15 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 5 --- Prefix prepending}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} \texttt{node}, \texttt{task}, \texttt{traj}, \texttt{prefixes[node.url]}.
+  \item \textbf{Conditions (all true):} (\texttt{needs\_prefix} absent or true) \textbf{and} \texttt{traj.reward>0} \textbf{and} sampled prefix exists.
+  \item \textbf{Processing:} if all hold: random shortest prefix, prepend to steps, \texttt{is\_traj\_prefixed=True}; else keep steps, \texttt{is\_traj\_prefixed=False}.
+  \item \textbf{Output:} ordered \texttt{traj\_steps} (may start with prefix steps marked \texttt{is\_prefix\_step}).
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+sampled_prefix = random.choice(prefixes[node.url]) if node.url in prefixes else []
+# if policy_ok and traj.reward > 0 and sampled_prefix:
+#     traj_steps = sampled_prefix + traj.steps
+\end{lstlisting}

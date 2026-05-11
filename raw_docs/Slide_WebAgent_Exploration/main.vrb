@@ -1,0 +1,33 @@
+\frametitle{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize traj\_info.json}\par\vspace{0.15em}
+{\footnotesize \texttt{positive\_trajs/n/traj\_info.json} or \texttt{negative\_trajs/n/traj\_info.json}.}\par\vspace{0.2em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "goal": "Same goal string as task",
+  "reward": 1.0,
+  "success": true,
+  "response": "Final assistant answer or N/A",
+  "agent_info": {
+    "name": "SolverAgent",
+    "model_id": "deepseek-v4-pro",
+    "temperature": 0.7,
+    "char_limit": 80000,
+    "demo_mode": "off"
+  },
+  "misc": {
+    "evaluation_info": {
+      "output": {
+        "thoughts": "Evaluator reasoning",
+        "status": "success"
+      },
+      "reward": 1.0,
+      "model_usage": {
+        "completion_tokens": 0,
+        "prompt_tokens": 0,
+        "total_tokens": 0
+      }
+    }
+  }
+}
+\end{lstlisting}

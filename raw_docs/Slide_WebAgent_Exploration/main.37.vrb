@@ -1,0 +1,14 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 6 --- Write raw JSONL}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} \texttt{traj\_steps}; \texttt{node}, \texttt{task}, \texttt{traj}; \texttt{domain}, \texttt{root\_url}.
+  \item \textbf{Processing:} per step: drop \texttt{extra\_element\_properties} from obs; build \texttt{step\_data}, \texttt{traj\_data}, \texttt{node\_data}, \texttt{graph\_data}; 0-based \texttt{step\_number}.
+  \item \textbf{Output:} one JSON object per line (one line per step).
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+processed_obs = {k: v for k, v in step.observation.items()
+    if k != "extra_element_properties"}
+# row = { "step_data": ..., "traj_data": ..., "node_data": ..., "graph_data": ... }
+\end{lstlisting}

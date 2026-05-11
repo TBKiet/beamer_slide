@@ -1,0 +1,14 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 1 --- Load graph}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} exploration graph directory path; cap \texttt{MAX\_NODES\_PER\_DIR} (e.g.\ 20).
+  \item \textbf{Processing:} load nodes, per-trajectory steps, prefix traces; images off to save RAM.
+  \item \textbf{Output:} \texttt{Graph} with \texttt{root}, \texttt{nodes[url]} (\texttt{tasks}, \texttt{prefixes} per node).
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+g = Graph.load(directory, load_steps=True,
+    load_prefixes=True, load_images=False,
+    max_nodes=MAX_NODES_PER_DIR)
+\end{lstlisting}

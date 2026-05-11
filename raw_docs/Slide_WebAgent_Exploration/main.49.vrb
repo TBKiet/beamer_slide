@@ -1,0 +1,21 @@
+\frametitle{Processing: Processed output (\texttt {process\_dataset.py})}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\begin{itemize}\setlength\itemsep{0.22em}
+  \item \textbf{Artifact:} processed \texttt{.jsonl} --- one line per step ready for SFT.
+  \item \textbf{Indices:} global \texttt{step\_idx}, \texttt{next\_step\_idx}, \texttt{step\_number}, \texttt{traj\_length}.
+  \item \textbf{Payload:} \texttt{step\_data} holds chat-style \texttt{prompt} / \texttt{completion} message arrays; \texttt{traj\_reward} carries trajectory-level reward.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "step_idx": 1000,
+  "step_data": {
+    "prompt": [{ "role": "system", "content": "..." }],
+    "completion": [{ "role": "assistant", "content": "{...}" }]
+  },
+  "traj_reward": 1.0,
+  "next_step_idx": 1001,
+  "traj_length": 5,
+  "step_number": 0
+}
+\end{lstlisting}

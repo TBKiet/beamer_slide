@@ -1,0 +1,310 @@
+\section{General}
+\begin{frame}[t,shrink=15]{General: Goal, pipeline, and roles}
+\small
+\large\textbf{Goal, pipeline, and roles}
+\par
+\vspace{0.1cm}
+\begin{itemize}\setlength\itemsep{0.2em}
+  \item \textbf{Overall Goal:} automate large-scale web-agent training data collection using systematic graph search.
+  \item \textbf{Pipeline:} Explore graph $\rightarrow$ Collect local trajectories $\rightarrow$ Validate with VLM $\rightarrow$ Stitch graph paths $\rightarrow$ Format SFT data.
+  \item \textbf{Core Design:} decouple global navigation from local task execution by teleporting the agent to the target node.
+  \item \textbf{Explorer:} proposes DOM-derived tasks and navigation links.
+  \item \textbf{Feasibility Checker:} removes hallucinated or impossible task proposals.
+  \item \textbf{Solver:} executes feasible tasks.
+  \item \textbf{Reward Model ($R$):} assigns binary success label (1/0) from final-state verification.
+\end{itemize}
+\end{frame}
+
+%% ---------- Exploration (hub + detail; English; hub layout aligned like Processing) ----------
+\newcommand{\ExploreHubLine}[4]{%
+  \item \ifnum#2>#1\relax{\color{black!38}#4}%
+  \else\hyperlink{#3}{#4}%
+  \fi
+}
+\newcommand{\ExploreHubBody}[1]{%
+  \begin{enumerate}\setlength\itemsep{0.35em}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{4pt}
+    \ExploreHubLine{#1}{1}{explore-p1}{Phase 1: Environment reset (optional)}
+    \ExploreHubLine{#1}{2}{explore-p2}{Phase 2: Task proposals (explorers)}
+    \ExploreHubLine{#1}{3}{explore-p3}{Phase 3: Feasibility checking}
+    \ExploreHubLine{#1}{4}{explore-p4}{Phase 4: Trajectory generation}
+    \ExploreHubLine{#1}{5}{explore-p5}{Phase 5: Mark node as explored}
+  \end{enumerate}%
+}
+\newcommand{\ExploreHubFrame}[1]{%
+  \begingroup
+  \setbeamertemplate{frametitle}{}%
+  % Dynamic frame label so \hyperlink{explore-hub-k}{...} jumps correctly (hypertarget alone is unreliable in Beamer).
+  \edef\ExploreHubFrameTmp{\noexpand\begin{frame}[squeeze,t,shrink=16,label={explore-hub-#1}]}%
+  \ExploreHubFrameTmp
+    \small\setlength{\leftmargini}{1.15em}
+    {\normalsize Exploration phases}%
+    \par\vspace{0.35em}
+    \ExploreHubBody{#1}%
+  \end{frame}%
+  \endgroup
+}
+
+\section{Exploration}
+\subsection{Phase overview}
+\ExploreHubFrame{1}
+
+\subsection{Phase 1: Environment reset}
+\begin{frame}[t,shrink=14,label=explore-p1]{Exploration: Environment reset}
+\small
+\textbf{Idea:} some sites need a clean state before exploring the next node (cart, logout, session).\par\vspace{0.35em}
+\begin{columns}[T,totalwidth=\linewidth,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\textbf{Input}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.2em}
+  \item \texttt{full\_reset\_url} (if configured)
+  \item Example: \texttt{http://localhost:5000/reset\_env}
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Output}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.2em}
+  \item Environment returned to a clean state
+  \item Or skipped if no reset URL
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.35em}
+\textbf{Implementation:} POST to the reset URL with retries (up to 3 attempts).
+\end{frame}
+
+\ExploreHubFrame{2}
+
+\subsection{Phase 2: Task proposals}
+\begin{frame}[t,shrink=15,label=explore-p2]{Exploration: Task proposals --- Page explorer}
+\small
+\textbf{2a. Page explorer} --- propose tasks on the current page.\par\vspace{0.25em}
+\textbf{Idea:} an LLM observes the page (accessibility tree, screenshot) and proposes actionable tasks: extract, edit, verify.\par\vspace{0.25em}
+\textbf{Input:} current node URL, accessibility tree, screenshot (optional), agent config (\texttt{max\_steps}=20).\par\vspace{0.25em}
+\textbf{Output:} task proposals; none $\Rightarrow$ retry up to 3 times.\par\vspace{0.25em}
+\textbf{Process (summary):}
+\begin{enumerate}\setlength\itemsep{0.15em}
+  \item Agent proposes zero or more tasks; may click / scroll / fill to explore the page.
+  \item Callbacks detect new URLs after actions.
+  \item Evaluator scores the episode; proposals appended to \texttt{node.exploration\_tasks}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t,shrink=15,label=explore-p2b]{Exploration: Task proposals --- Nav explorer}
+\small
+\textbf{2b. Nav explorer} --- discover new URLs via links.\par\vspace{0.25em}
+\textbf{Idea:} propose navigation tasks (\textit{e.g.}\ ``Go to account'') and follow links to grow the graph.\par\vspace{0.25em}
+\textbf{Input:} current URL, accessibility tree with links, config (\texttt{max\_steps}=15).\par\vspace{0.25em}
+\textbf{Output:} navigation proposals, new URLs, path traces.\par\vspace{0.25em}
+\textbf{Process (summary):}
+\begin{enumerate}\setlength\itemsep{0.15em}
+  \item Propose nav tasks; explore links.
+  \item Record trace root$\rightarrow$new URL; \textbf{automatically return to root} (no drift).
+  \item Repeat until new URLs or budget exhausted; append to \texttt{node.exploration\_tasks}.
+\end{enumerate}
+\end{frame}
+
+\ExploreHubFrame{3}
+
+\subsection{Phase 3: Feasibility checking}
+\begin{frame}[t,shrink=15,label=explore-p3]{Exploration: Feasibility checking}
+\small
+\textbf{Idea:} filter unrealistic proposals by testing whether each task can be solved.\par\vspace{0.25em}
+\textbf{Input:} candidates from phase 2; feasibility agent (\texttt{max\_steps}=10); caps (20 page / 10 nav feasible per node).\par\vspace{0.25em}
+\textbf{Output:} \texttt{feasible\_tasks}; failures discarded.\par\vspace{0.25em}
+\textbf{Process:}
+\begin{enumerate}\setlength\itemsep{0.15em}
+  \item Shuffle candidates (diversity).
+  \item Per task: up to 3 attempts; any success $\Rightarrow$ feasible.
+  \item \textbf{Early stopping:} stop once the feasible cap is reached (save compute).
+\end{enumerate}
+\end{frame}
+
+\ExploreHubFrame{4}
+
+\subsection{Phase 4: Trajectory generation}
+\begin{frame}[t,shrink=15,label=explore-p4]{Exploration: Trajectory generation}
+\small
+\textbf{Idea:} for each feasible task, generate step-by-step trajectories: \textbf{prefixed} (from this node) vs \textbf{unprefixed} (from root).\par\vspace{0.25em}
+\textbf{Input:} feasible tasks; solver (\texttt{max\_steps}=10); \texttt{num\_trajs\_per\_task} (typically 2 per type).\par\vspace{0.25em}
+\textbf{Output:} \texttt{needs\_prefix=True/False} episodes; evaluator assigns 1.0/0.0; store successes and failures for training.\par\vspace{0.25em}
+\textbf{Process:} two episodes from \textit{node URL}, two from \textit{root URL}; evaluate each trajectory.
+\end{frame}
+
+\ExploreHubFrame{5}
+
+\subsection{Phase 5: Mark node explored}
+\begin{frame}[t,shrink=15,label=explore-p5]{Exploration: Mark node explored}
+\small
+\textbf{Idea:} after the steps above, mark the node explored and advance.\par\vspace{0.25em}
+\textbf{Input:} completed node (tasks, trajectories).\par\vspace{0.25em}
+\textbf{Output:} save to disk; move \texttt{unexplored\_nodes} $\rightarrow$ \texttt{explored\_nodes}; pick next FIFO.\par\vspace{0.25em}
+\textbf{Stop:} if \texttt{len(explored\_nodes)} $\geq$ \texttt{max\_nodes}.
+\end{frame}
+
+\subsection{On-disk output}
+\begin{frame}[t,shrink=14]{Exploration: on-disk layout}
+\small
+\setlength{\tabcolsep}{3pt}
+\raggedright
+Each graph URL maps to a directory \texttt{node\_K/} under the run graph folder (e.g.\ \texttt{runs/.../graph/node\_0/}).\par\vspace{0.35em}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.62\linewidth}@{}}
+\toprule
+\textbf{Path} & \textbf{Role} \\
+\midrule
+\texttt{node\_info.json} &
+Node summary: URL, description (often empty), \texttt{children}, \texttt{visited}, optional \texttt{misc}. \\
+\texttt{prefixes/prefix\_i/} &
+One ordered trace from \texttt{start\_url} to \texttt{end\_url}. Multiple prefixes can reach the same URL (Nav, Solver, \ldots). \\
+\texttt{exploration\_tasks/task\_j/} &
+Raw Page/Nav proposals; trajectories often negative during exploration. Same shape as \texttt{tasks/} but exploration artifacts. \\
+\texttt{tasks/task\_j/} &
+Post-pipeline task: normalized goal in \texttt{task\_info.json}, plus \texttt{positive\_trajs/} / \texttt{negative\_trajs/} from Solver/Evaluator. \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=12]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize graph/graph\_info.json}\par\vspace{0.25em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "root_url": "http://example.com/",
+  "allowlist_patterns": ["http://example.com/.*"],
+  "denylist_patterns": [".*/admin/.*"]
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=12]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize node\_*/node\_info.json}\par\vspace{0.25em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "url": "http://example.com/path/",
+  "description": "",
+  "children": [
+    "http://example.com/path/a",
+    "http://example.com/path/b"
+  ],
+  "visited": true,
+  "misc": null
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=12]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize prefixes/prefix\_i/trace\_info.json}\par\vspace{0.25em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "start_url": "http://example.com/start/",
+  "end_url": "http://example.com/end/",
+  "misc": {
+    "agent_info": {
+      "name": "SolverAgent",
+      "model_id": "gpt-4o-mini",
+      "temperature": 0.7,
+      "char_limit": 80000,
+      "demo_mode": "off"
+    },
+    "goal": "Optional goal string associated with this trace",
+    "task_misc": {}
+  }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=14]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize step\_info.json}\par\vspace{0.15em}
+{\footnotesize Same keys for \texttt{prefixes/.../step\_j/}, \texttt{positive\_trajs/.../step\_k/}, \texttt{negative\_trajs/.../}, \texttt{final\_state/}.}\par\vspace{0.2em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "action": "{\"thought\": \"...\", \"action\": \"click('123')\"}",
+  "parsed_action": "click('123')",
+  "thought": "Natural language reasoning for this step",
+  "observation": {
+    "goal": "Current task goal text if present",
+    "dom": "<optional HTML or extract string>",
+    "axtree_txt": "<optional accessibility tree text>",
+    "pruned_html": "<optional>",
+    "chat_messages": []
+  },
+  "misc": null
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=12]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize task\_info.json}\par\vspace{0.15em}
+{\footnotesize \texttt{tasks/task\_j/task\_info.json} and \texttt{exploration\_tasks/task\_j/task\_info.json}.}\par\vspace{0.2em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "goal": "Clean task goal without bracket tags",
+  "misc": {
+    "agent_info": {
+      "name": "PageExplorerAgent",
+      "model_id": "gpt-4o",
+      "temperature": 0.7,
+      "char_limit": -1,
+      "demo_mode": "off"
+    },
+    "tags": ["INFO"]
+  }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile,t,shrink=14]{Exploration: JSON schema}
+\raggedright
+{\ttfamily\footnotesize traj\_info.json}\par\vspace{0.15em}
+{\footnotesize \texttt{positive\_trajs/n/traj\_info.json} or \texttt{negative\_trajs/n/traj\_info.json}.}\par\vspace{0.2em}
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "goal": "Same goal string as task",
+  "reward": 1.0,
+  "success": true,
+  "response": "Final assistant answer or N/A",
+  "agent_info": {
+    "name": "SolverAgent",
+    "model_id": "deepseek-v4-pro",
+    "temperature": 0.7,
+    "char_limit": 80000,
+    "demo_mode": "off"
+  },
+  "misc": {
+    "evaluation_info": {
+      "output": {
+        "thoughts": "Evaluator reasoning",
+        "status": "success"
+      },
+      "reward": 1.0,
+      "model_usage": {
+        "completion_tokens": 0,
+        "prompt_tokens": 0,
+        "total_tokens": 0
+      }
+    }
+  }
+}
+\end{lstlisting}
+\end{frame}
+
+\section{Processing}
+\input{sections/02_processing}
+
+\section{Results}
+\begin{frame}[t,shrink=8]{Results}
+\small
+\large\textbf{Main Outcomes}
+\par
+\vspace{0.08cm}
+\begin{itemize}
+  \item \textbf{Dataset Scale:} about 10K successful trajectories, about 17K failed trajectories retained for future RL, and over 40K valid interaction steps.
+  \item \textbf{Coverage:} deep exploration across 100 URLs, including e-commerce, forum, and CMS-style web structures.
+  \item \textbf{Data Quality:} decoupling navigation and local execution improves logical consistency and reduces infinite failure loops.
+  \item \textbf{Key Finding:} graph-based Prefix Stitching is highly effective for bootstrapping weak models to produce long-horizon training data.
+  \item \textbf{Limitation:} feasibility checking is bottlenecked by expensive VLM cost; reset-state is hard on sites with complex auth/session security.
+\end{itemize}
+\end{frame}

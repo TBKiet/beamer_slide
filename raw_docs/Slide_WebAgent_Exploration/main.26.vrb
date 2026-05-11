@@ -1,0 +1,16 @@
+\frametitle{Processing: Raw output (\texttt {generate\_dataset.py})}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\begin{itemize}\setlength\itemsep{0.22em}
+  \item \textbf{Artifact:} append-only \texttt{.jsonl} (one JSON object per \emph{step}, not per trajectory).
+  \item \textbf{Top-level keys:} \texttt{step\_data}, \texttt{traj\_data}, \texttt{node\_data}, \texttt{graph\_data}.
+  \item \textbf{Typical fields:} action / parsed action / thought / observation / \texttt{misc} (\texttt{is\_prefix\_step}, \ldots); trajectory goal, reward, success, \texttt{traj\_num}, \texttt{traj\_length}, \texttt{is\_traj\_prefixed}; \texttt{node\_url}; \texttt{domain}, \texttt{root\_url}.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=jsonslidelarge]
+{
+  "step_data": { "action": "click('229')", "step_number": 0 },
+  "traj_data": { "goal": "...", "reward": 1.0, "traj_num": 42 },
+  "node_data": { "node_url": "http://..." },
+  "graph_data": { "domain": "shopping", "root_url": "http://..." }
+}
+\end{lstlisting}

@@ -1,0 +1,27 @@
+\input{config/preamble}
+\input{config/metadata}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\logo{}
+
+\begin{frame}[t,shrink=12]{Outline}
+    \vspace{0.22cm}
+    {\small\tableofcontents[hideallsubsections]}
+\end{frame}
+
+\AtBeginSection[]
+{
+    \begin{frame}[t,shrink=18]{Outline}
+        \vspace{0.22cm}
+        {\footnotesize\tableofcontents[currentsection,hideallsubsections]}
+    \end{frame}
+}
+
+\input{sections/01_webagent_exploration}
+
+\end{document}

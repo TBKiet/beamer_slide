@@ -1,0 +1,13 @@
+\frametitle{Processing: Raw}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 3 --- Shortest prefixes}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} \texttt{Graph}, \texttt{netG}.
+  \item \textbf{Processing:} all shortest paths \textbf{root} $\rightarrow$ each node (ties allowed); concatenate step lists; set \texttt{misc['is\_prefix\_step']=True} on prefix steps.
+  \item \textbf{Output:} \texttt{prefixes[url] $\rightarrow$ list[list[steps]]} --- alternative shortest step sequences per node URL.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+shortest_paths = nx.single_source_all_shortest_paths(
+    netG, source=g.root.url, weight="weight")
+\end{lstlisting}

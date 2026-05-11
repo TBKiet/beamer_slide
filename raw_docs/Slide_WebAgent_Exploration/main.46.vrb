@@ -1,0 +1,13 @@
+\frametitle{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 4 --- Skip / keep filter}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} trajectory after cleaning (and optional prefix stage).
+  \item \textbf{Processing:} if \texttt{traj.misc.get('skip')} $\Rightarrow$ discard; else continue to formatting.
+  \item \textbf{Output:} trajectories eligible for SFT export.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+if "skip" in traj.misc and traj.misc["skip"]:
+    continue
+\end{lstlisting}

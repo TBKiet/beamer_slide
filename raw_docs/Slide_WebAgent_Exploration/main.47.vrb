@@ -1,0 +1,14 @@
+\frametitle{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 5 --- SFT formatting}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.16em}
+  \item \textbf{Input:} valid trajectory; \texttt{SolverPromptBuilder}.
+  \item \textbf{Processing:} per step build \textbf{prompt} (system, goal, AXTree, action space, history) and \textbf{completion} (thought + action); wrap as chat JSON; emit \texttt{step\_idx}, rewards, indices.
+  \item \textbf{Output:} processed JSONL --- one training row per step.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+step_data_points = prompt_builder.build_trajectory_messages(
+    traj, char_limit=80000)
+# d_wrap = { "step_idx": ..., "step_data": d, "traj_reward": ... }
+\end{lstlisting}

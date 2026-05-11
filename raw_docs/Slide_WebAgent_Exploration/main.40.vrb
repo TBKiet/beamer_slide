@@ -1,0 +1,14 @@
+\frametitle{Processing: Processed}
+\footnotesize\raggedright\setlength{\leftmargini}{1em}
+\textbf{Step 1 --- Load raw JSONL}\par\vspace{0.15em}
+\begin{itemize}\setlength\itemsep{0.18em}
+  \item \textbf{Input:} path to raw \texttt{.jsonl} from part A.
+  \item \textbf{Processing:} parse each line; split \texttt{traj\_data} / \texttt{step\_data}; buffer steps until \texttt{traj\_num} rolls forward.
+  \item \textbf{Output:} in-memory trajectory objects (\texttt{BrowserGymAgentTrajectoryData}) with step lists.
+\end{itemize}
+\vfill
+\begin{lstlisting}[style=pyslide,language=Python]
+for line in tqdm(f, desc="Processing lines"):
+    line_data = json.loads(line)
+    traj_data, step_data = line_data["traj_data"], line_data["step_data"]
+\end{lstlisting}
